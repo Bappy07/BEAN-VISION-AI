@@ -1,0 +1,2 @@
+# Deploy frontend only on Vercel; backend is hosted on Render.
+backend/
