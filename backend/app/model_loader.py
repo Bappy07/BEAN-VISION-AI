@@ -3,6 +3,7 @@
 No predictions are ever fabricated: if no compatible checkpoint is configured,
 `ready` stays False and the API reports that inference is unavailable.
 """
+import hashlib
 import os
 from pathlib import Path
 
@@ -25,6 +26,7 @@ class Predictor:
         self.arch = os.getenv("MODEL_ARCH", "resnet50").lower()
         self.ckpt_path = os.getenv("MODEL_CHECKPOINT_PATH", "")
         self.download_url = os.getenv("MODEL_DOWNLOAD_URL", "").strip()
+        self.checkpoint_sha256 = os.getenv("MODEL_CHECKPOINT_SHA256", "").strip().lower()
         self.model = None
         self.error = None
         self.transform = T.Compose([
@@ -89,6 +91,35 @@ class Predictor:
                 "Check MODEL_DOWNLOAD_URL and Google Drive sharing permissions."
             )
 
+        with tmp_path.open("rb") as fh:
+            head = fh.read(256).lstrip().lower()
+        if head.startswith(b"<") or b"<html" in head or b"<!doctype" in head:
+            tmp_path.unlink()
+            raise RuntimeError(
+                "Checkpoint download failed: received HTML instead of a model file. "
+                "Check MODEL_DOWNLOAD_URL and ensure the Google Drive file is shared as 'Anyone with the link'."
+            )
+
+        if self.checkpoint_sha256:
+            if len(self.checkpoint_sha256) != 64 or any(c not in "0123456789abcdef" for c in self.checkpoint_sha256):
+                tmp_path.unlink()
+                raise RuntimeError(
+                    "MODEL_CHECKPOINT_SHA256 is invalid; expected a 64-character hexadecimal SHA256 value."
+                )
+            digest = hashlib.sha256()
+            with tmp_path.open("rb") as fh:
+                for chunk in iter(lambda: fh.read(1024 * 1024), b""):
+                    digest.update(chunk)
+            actual_sha256 = digest.hexdigest()
+            if actual_sha256 != self.checkpoint_sha256:
+                tmp_path.unlink()
+                raise RuntimeError(
+                    "Checkpoint SHA256 mismatch. "
+                    f"Expected {self.checkpoint_sha256}, got {actual_sha256}. "
+                    "The downloaded file was rejected."
+                )
+            print("[model] Checkpoint SHA256 verified.")
+
         tmp_path.replace(dest_path)
         print(f"[model] Checkpoint downloaded ({size} bytes) to '{dest_path}'.")
 
@@ -115,6 +146,15 @@ class Predictor:
                 self.error = "Checkpoint format is invalid: expected a dict checkpoint or state_dict."
                 return
 
+            if "architecture" in raw:
+                ckpt_arch = str(raw["architecture"]).lower()
+                if ckpt_arch != self.arch:
+                    self.error = (
+                        f"Checkpoint architecture '{raw['architecture']}' does not match "
+                        f"configured architecture '{self.arch}'."
+                    )
+                    return
+
             if "class_names" in raw:
                 ckpt_classes = list(raw["class_names"])
                 if ckpt_classes != CLASSES:
@@ -130,6 +170,10 @@ class Predictor:
                 state = raw["state_dict"]
             else:
                 state = raw
+
+            if not isinstance(state, dict) or not state:
+                self.error = "Checkpoint state_dict is missing or invalid."
+                return
 
             net = self._build()
             net.load_state_dict(state)  # strict=True by default

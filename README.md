@@ -101,6 +101,7 @@ The API is available at `http://localhost:8000`, with interactive docs at `http:
 | `MODEL_ARCH` | Model architecture (currently `resnet50`) | `resnet50` |
 | `MODEL_CHECKPOINT_PATH` | Path to a trained `.pt`/`.pth` checkpoint | `/tmp/resnet50_best.pth` |
 | `MODEL_DOWNLOAD_URL` | Optional Google Drive share URL or file ID; if the checkpoint path is missing, the backend downloads it at startup | `https://drive.google.com/file/d/<FILE_ID>/view?usp=sharing` |
+| `MODEL_CHECKPOINT_SHA256` | Optional SHA256 hex digest; if set, downloaded checkpoints are verified before atomic replacement | `<64-char-hex>` |
 
 ### 2. Frontend
 
@@ -216,8 +217,8 @@ Results from the original experiments:
 
 - **Root directory:** `backend`
 - **Build command:** `pip install -r requirements.txt`
-- **Start command:** `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
-- **Environment variables:** `CORS_ORIGINS`, `MODEL_ARCH`, `MODEL_CHECKPOINT_PATH`, `MODEL_DOWNLOAD_URL` (optional)
+- **Start command:** `uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 1`
+- **Environment variables:** `CORS_ORIGINS`, `MODEL_ARCH`, `MODEL_CHECKPOINT_PATH`, `MODEL_DOWNLOAD_URL` (optional), `MODEL_CHECKPOINT_SHA256` (optional)
 - **Model file:** store the checkpoint on a Render Persistent Disk or in `/tmp` (downloaded at startup). Do not commit model binaries to GitHub.
 - **Free tier note:** Render Free has 512 MB RAM; a ResNet50 checkpoint plus PyTorch CPU inference may be memory-constrained. Verify deployment and inference before relying on it.
 
