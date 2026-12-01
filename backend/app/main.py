@@ -15,6 +15,20 @@ app = FastAPI(title="Bean Vision AI API", version="1.0.0")
 origins = [o.strip() for o in os.getenv("CORS_ORIGINS", "http://localhost:5173").split(",") if o.strip()]
 app.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=["*"], allow_headers=["*"])
 
+MODEL_CATALOG = {
+    "resnet50": {"label": "ResNet50", "available": True},
+    "swin_t": {
+        "label": "Swin-T",
+        "available": False,
+        "reason": "Swin-T checkpoint and exact inference pipeline are not wired into this backend.",
+    },
+    "resnet50_swin_t_hybrid": {
+        "label": "Hybrid (ResNet50 + Swin-T)",
+        "available": False,
+        "reason": "Hybrid checkpoint and exact inference pipeline are not wired into this backend.",
+    },
+}
+
 predictor = Predictor()
 
 
@@ -31,10 +45,14 @@ def model_status():
 @app.post("/api/predict")
 async def predict(file: UploadFile = File(...), model: str = "resnet50"):
     requested_model = model.strip().lower()
+    if requested_model not in MODEL_CATALOG:
+        raise HTTPException(400, f"Unsupported model id '{requested_model}'.")
     if requested_model != predictor.arch:
+        unavailable_reason = MODEL_CATALOG[requested_model].get("reason")
         raise HTTPException(
             503,
-            f"Model '{requested_model}' is not configured on this backend yet. "
+            unavailable_reason
+            or f"Model '{requested_model}' is not configured on this backend yet. "
             f"Currently configured model: '{predictor.arch}'.",
         )
     if file.content_type not in ALLOWED_TYPES:

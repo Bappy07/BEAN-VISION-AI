@@ -16,9 +16,9 @@ const ACCEPT = ["image/jpeg", "image/png"];
 const MAX_BYTES = 5 * 1024 * 1024;
 const NOT_CONFIGURED = "Model inference is not configured yet. Please configure a compatible trained checkpoint.";
 const MODEL_OPTIONS = [
-  { id: "resnet50", label: "ResNet50" },
-  { id: "vit_b_16", label: "ViT-B/16" },
-  { id: "hybrid", label: "Hybrid (ResNet50 + ViT-B/16)" },
+  { id: "resnet50", label: "ResNet50", available: true },
+  { id: "swin_t", label: "Swin-T", available: false, reason: "Swin-T inference is not wired into the backend yet." },
+  { id: "resnet50_swin_t_hybrid", label: "Hybrid (ResNet50 + Swin-T)", available: false, reason: "Hybrid inference is not wired into the backend yet." },
 ];
 
 function ChartTooltip({ active, payload, label }) {
@@ -61,6 +61,11 @@ export default function Predict() {
   }
 
   async function run() {
+    const selectedModel = MODEL_OPTIONS.find((option) => option.id === model);
+    if (!selectedModel?.available) {
+      setError(selectedModel?.reason || "This model is not available for prediction yet.");
+      return;
+    }
     setLoading(true);
     setError("");
     try {
@@ -133,11 +138,14 @@ export default function Predict() {
                   aria-label="Select prediction model"
                 >
                   {MODEL_OPTIONS.map((option) => (
-                    <option key={option.id} value={option.id}>
-                      {option.label}
+                    <option key={option.id} value={option.id} disabled={!option.available}>
+                      {option.available ? option.label : `${option.label} — unavailable`}
                     </option>
                   ))}
                 </select>
+                <span className="max-w-[240px] text-[11px] leading-4 text-sage">
+                  Swin-T and Hybrid remain disabled until their exact trained backbones and inference pipelines are connected to the API.
+                </span>
               </label>
             </div>
           </div>

@@ -14,7 +14,7 @@ Bean Vision AI is a full-stack academic research project that compares convoluti
 - **Five disease categories** — Angular Leaf Spot, Anthracnose, Fresh Leaf, Mosaic Virus, and Rust.
 - **Model status awareness** — the UI checks the API before predicting and clearly reports when no trained checkpoint is configured or the backend is unreachable.
 - **Dataset explorer** — class distribution, original and group-aware train/validation/test splits, and preprocessing/duplicate-audit notes.
-- **Performance dashboard** — accuracy, precision, recall, and F1 results for ResNet50, ViT-B/16, their augmented variants, and a hybrid model, including the study's evaluation limitation.
+- **Performance dashboard** — current accuracy, precision, recall, and F1 results for ResNet50, Swin-T, and the ResNet50–Swin-T Hybrid.
 - **Honest research reporting** — predictions are never fabricated; the API returns an explicit `503` when model inference is not configured.
 - **Responsive, accessible UI** — React + Vite + Tailwind CSS with Recharts visualisations and Lucide icons.
 
@@ -197,15 +197,13 @@ All images were checked for exact duplicates using SHA-256 hashing; near-duplica
 
 ## Results
 
-Results from the original experiments:
+Results from the current supplied research files:
 
 | Model | Correct | Total | Accuracy | Precision | Recall | F1 | Test set |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| ResNet50 | 474 | 477 | 99.37% | 99.40% | 99.38% | 99.39% | Original (477) |
-| Augmented ResNet50 | 471 | 477 | 98.74% | 98.79% | 98.76% | 98.77% | Original (477) |
-| ViT-B/16 | 474 | 477 | 99.37% | 99.38% | 99.38% | 99.38% | Original (477) |
-| Augmented ViT-B/16 | 474 | 477 | 99.37% | 99.39% | 99.39% | 99.39% | Original (477) |
-| Hybrid (ResNet50 + ViT) | 340 | 343 | 99.13% | 99.19% | 99.16% | 99.17% | Filtered (343) |
+| ResNet50 | 474 | 477 | 99.37% | 99.38% | 99.39% | 99.38% | Group-aware (477) |
+| Swin-T | 473 | 477 | 99.16% | 99.18% | 99.19% | 99.17% | Swin-T (477) |
+| ResNet50–Swin-T Hybrid | 476 | 477 | 99.79% | 99.79% | 99.80% | 99.79% | Verified group-aware (477) |
 
 > **Evaluation limitation:** The original experiments used the initial dataset split. A later dataset integrity audit identified group-level overlaps across the original training, validation, and test sets. Therefore, the reported results should not be interpreted as fully independent estimates of model generalisation. A group-aware split was subsequently prepared, but retraining and reevaluation using this split remain necessary future work.
 
