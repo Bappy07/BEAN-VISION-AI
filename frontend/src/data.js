@@ -15,5 +15,20 @@ export const PERFORMANCE = [
   { model: "Hybrid (ResNet50–ViT)", correct: 340, total: 343, accuracy: 99.13, precision: 99.19, recall: 99.16, f1: 99.17, testSet: "Filtered (343)" },
 ];
 
+// Previously recorded group-aware experiment values provided for display.
+// Not verified by saved evaluation artifacts in this repository; do not treat as independent generalization proof.
+export const GROUP_AWARE_PERFORMANCE = [
+  { model: "ResNet50", correct: 477, total: 477, accuracy: 100.0, precision: null, recall: null, f1: null, testSet: "Group-aware (477, provisional)" },
+  { model: "ViT-B/16", correct: 476, total: 477, accuracy: 99.79, precision: null, recall: null, f1: null, testSet: "Group-aware (477, provisional)" },
+  { model: "Hybrid (ResNet50–ViT)", correct: 477, total: 477, accuracy: 100.0, precision: null, recall: null, f1: null, testSet: "Group-aware (477, provisional)" },
+];
+
+// Checkpoint references only. Metadata/file presence does not prove evaluation accuracy.
+export const MODEL_CHECKPOINTS = [
+  { model: "ResNet50", url: "https://drive.google.com/file/d/1xPfrfPxVo2FmzKljE1Ng_QhozJX6VB3g/view" },
+  { model: "ViT-B/16", url: "https://drive.google.com/file/d/1BKVuV5TaIHtekXvDzCR_X1GXfbxkHNxR/view" },
+  { model: "Hybrid (ResNet50–ViT)", url: "https://drive.google.com/file/d/1-KX1k7j-z_kQCrhvG80UvoaDZBXPyOLF/view" },
+];
+
 export const LIMITATION =
-  "The original experiments were conducted using the initial dataset split. A later dataset integrity audit identified group-level overlaps across the original training, validation, and test sets. Therefore, the reported results should not be interpreted as fully independent estimates of model generalization. A group-aware split was subsequently prepared, but retraining and reevaluation using this split remain necessary future work.";
+  "The original experiments were conducted using the initial dataset split. A later dataset integrity audit identified group-level overlaps across the original training, validation, and test sets. Therefore, the original reported results should not be interpreted as fully independent estimates of model generalization. A group-aware split was subsequently prepared; any group-aware values shown separately are previously recorded and should be treated as provisional unless verified by saved evaluation artifacts.";
