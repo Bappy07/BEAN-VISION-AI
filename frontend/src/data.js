@@ -23,11 +23,29 @@ export const GROUP_AWARE_PERFORMANCE = [
   { model: "Hybrid (ResNet50–ViT)", correct: 477, total: 477, accuracy: 100.0, precision: null, recall: null, f1: null, testSet: "Group-aware (477, provisional)" },
 ];
 
-// Checkpoint references only. Metadata/file presence does not prove evaluation accuracy.
-export const MODEL_CHECKPOINTS = [
-  { model: "ResNet50", url: "https://drive.google.com/file/d/1xPfrfPxVo2FmzKljE1Ng_QhozJX6VB3g/view" },
-  { model: "ViT-B/16", url: "https://drive.google.com/file/d/1BKVuV5TaIHtekXvDzCR_X1GXfbxkHNxR/view" },
-  { model: "Hybrid (ResNet50–ViT)", url: "https://drive.google.com/file/d/1-KX1k7j-z_kQCrhvG80UvoaDZBXPyOLF/view" },
+// Final research/report links shown on the website.
+export const RESEARCH_RESOURCES = [
+  {
+    model: "Swin Transformer (Swin-T)",
+    title: "Swin-T Complete Research Report",
+    description: "Complete research report, experimental results, evaluation, and supporting documentation for the Swin Transformer model.",
+    action: "Open Report",
+    url: "https://drive.google.com/file/d/1DRbzEkn5hAIiCvR31IFLvWiWRJwcLaaT/view?usp=sharing",
+  },
+  {
+    model: "ResNet50–Swin-T Hybrid",
+    title: "ResNet50–Swin-T Hybrid Complete Report",
+    description: "Complete research report, hybrid model results, feature-level ablation study, and supporting experimental documentation.",
+    action: "Open Report",
+    url: "https://drive.google.com/file/d/1LTYZCjyPDEypDSRm2kroIC3O8Ab6T3i5/view?usp=sharing",
+  },
+  {
+    model: "ResNet50",
+    title: "ResNet50 Research Files",
+    description: "ResNet50 model files and related research resources.",
+    action: "Open Drive",
+    url: "https://drive.google.com/drive/folders/1N0u-VM3ZBE0_7e29jNCqqfpVdb9Qw-qp?usp=sharing",
+  },
 ];
 
 export const LIMITATION =

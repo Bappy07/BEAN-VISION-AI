@@ -1,6 +1,6 @@
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { AlertTriangle, Award, ExternalLink, FlaskConical } from "lucide-react";
-import { GROUP_AWARE_PERFORMANCE, LIMITATION, MODEL_CHECKPOINTS, PERFORMANCE } from "../data.js";
+import { GROUP_AWARE_PERFORMANCE, LIMITATION, PERFORMANCE, RESEARCH_RESOURCES } from "../data.js";
 
 function ChartTooltip({ active, payload, label }) {
   if (!active || !payload?.length) return null;
@@ -154,24 +154,28 @@ export default function Performance() {
 
       <section className="app-panel p-6 sm:p-7">
         <p className="app-kicker">Reference</p>
-        <h2 className="mt-2 text-xl font-bold tracking-tight text-brand-950">Model Checkpoints</h2>
+        <h2 className="mt-2 text-xl font-bold tracking-tight text-brand-950">Research Reports &amp; Files</h2>
         <p className="mt-2 max-w-4xl text-sm leading-6 text-sage">
-          Google Drive references for the latest group-aware 3-epoch checkpoints. Checkpoint files and metadata do not prove test accuracy; evaluation results are reported separately above.
+          Final research reports and model files. These resources document the research work separately from live website predictions.
         </p>
-        <div className="mt-5 grid gap-3 sm:grid-cols-3">
-          {MODEL_CHECKPOINTS.map((item) => (
+        <div className="mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {RESEARCH_RESOURCES.map((item) => (
             <a
-              key={item.model}
+              key={item.url}
               href={item.url}
               target="_blank"
-              rel="noreferrer"
-              className="group flex items-center justify-between gap-3 rounded-2xl border border-brand/10 bg-mist/20 px-4 py-4 transition hover:border-brand/20 hover:bg-mist/40"
+              rel="noopener noreferrer"
+              className="group flex min-h-[190px] flex-col justify-between rounded-2xl border border-brand/10 bg-mist/20 p-5 transition duration-200 hover:-translate-y-0.5 hover:border-brand/20 hover:bg-mist/40 hover:shadow-soft"
             >
-              <div className="min-w-0">
-                <p className="text-sm font-semibold text-brand-950">{item.model}</p>
-                <p className="mt-1 text-xs text-sage">Google Drive checkpoint</p>
+              <div>
+                <p className="app-kicker">{item.model}</p>
+                <h3 className="mt-3 text-base font-bold leading-6 text-brand-950">{item.title}</h3>
+                <p className="mt-2 text-sm leading-6 text-sage">{item.description}</p>
               </div>
-              <ExternalLink className="h-4 w-4 shrink-0 text-sage transition group-hover:text-brand-800" />
+              <div className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-brand-800 transition group-hover:text-brand-950">
+                {item.action}
+                <ExternalLink className="h-4 w-4" />
+              </div>
             </a>
           ))}
         </div>
