@@ -1,3 +1,80 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-paper font-sans text-ink antialiased;
+    background-image:
+      radial-gradient(1200px 500px at 20% -10%, rgba(200, 240, 106, 0.18), transparent 55%),
+      radial-gradient(900px 400px at 90% 0%, rgba(22, 56, 50, 0.08), transparent 55%),
+      linear-gradient(180deg, #f8faf7 0%, #f3f7f4 100%);
+    min-height: 100vh;
+  }
+
+  #root {
+    min-height: 100vh;
+  }
+
+  ::selection {
+    @apply bg-lime/60 text-brand-950;
+  }
+
+  *:focus-visible {
+    @apply outline-none ring-2 ring-lime ring-offset-2 ring-offset-paper;
+  }
+}
+
+@layer components {
+  .app-panel {
+    @apply rounded-3xl border border-brand/10 bg-white/90 shadow-panel backdrop-blur-sm;
+  }
+
+  .app-card {
+    @apply rounded-2xl border border-brand/10 bg-white shadow-soft;
+  }
+
+  .app-kicker {
+    @apply text-[11px] font-semibold uppercase tracking-[0.22em] text-sage;
+  }
+
+  .app-title {
+    @apply text-3xl font-extrabold tracking-tight text-brand-950 sm:text-4xl;
+  }
+
+  .app-subtitle {
+    @apply mt-2 max-w-2xl text-sm leading-6 text-sage sm:text-base;
+  }
+
+  .app-btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-brand-900 px-5 py-3 text-sm font-semibold text-white transition duration-200 hover:bg-brand-800 hover:shadow-lg hover:shadow-brand-900/15 disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:shadow-none;
+  }
+
+  .app-btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-brand/15 bg-white px-5 py-3 text-sm font-semibold text-brand-900 transition duration-200 hover:border-brand/25 hover:bg-mist disabled:cursor-not-allowed disabled:opacity-45;
+  }
+
+  .app-table {
+    @apply min-w-full text-left text-sm;
+  }
+
+  .app-table thead th {
+    @apply bg-mist/70 px-4 py-3.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-sage-dark;
+  }
+
+  .app-table tbody td {
+    @apply px-4 py-3.5 text-ink/90;
+  }
+
+  .app-table tbody tr {
+    @apply border-t border-brand/10 transition-colors hover:bg-mist/30;
+  }
+}

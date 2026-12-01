@@ -1,11 +1,30 @@
 import { useEffect, useRef, useState } from "react";
-import { AlertTriangle, Loader2, RotateCcw, UploadCloud } from "lucide-react";
+import {
+  AlertTriangle,
+  CheckCircle2,
+  ImageUp,
+  Loader2,
+  RotateCcw,
+  ScanSearch,
+  ShieldAlert,
+  Sparkles,
+} from "lucide-react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { getModelStatus, predictImage } from "../api.js";
 
 const ACCEPT = ["image/jpeg", "image/png"];
 const MAX_BYTES = 5 * 1024 * 1024;
 const NOT_CONFIGURED = "Model inference is not configured yet. Please configure a compatible trained checkpoint.";
+
+function ChartTooltip({ active, payload, label }) {
+  if (!active || !payload?.length) return null;
+  return (
+    <div className="rounded-xl border border-brand/10 bg-white px-3 py-2 shadow-lg">
+      <p className="text-xs font-semibold text-brand-950">{label}</p>
+      <p className="text-xs text-sage">{Number(payload[0].value).toFixed(2)}%</p>
+    </div>
+  );
+}
 
 export default function Predict() {
   const [file, setFile] = useState(null);
@@ -59,37 +78,71 @@ export default function Predict() {
     ? Object.entries(result.probabilities).map(([name, p]) => ({ name, percent: +(p * 100).toFixed(2) }))
     : [];
 
+  const confidencePct = result ? result.confidence * 100 : 0;
+
   return (
-    <div className="space-y-8">
-      <div>
-        <h1 className="text-3xl font-extrabold">Disease Prediction</h1>
-        <p className="mt-2 text-sage">Upload a bean leaf image (JPEG or PNG, up to 5 MB).</p>
-      </div>
+    <div className="space-y-6">
+      <section className="app-panel p-6 sm:p-8">
+        <p className="app-kicker">AI Inference</p>
+        <div className="mt-2 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+          <div>
+            <h1 className="app-title">Disease prediction</h1>
+            <p className="app-subtitle">Upload a bean leaf image for model-based classification. Predictions appear only after a real model run.</p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <StatusPill status={status} />
+          </div>
+        </div>
+      </section>
 
       {status && !status.configured && (
-        <div className="flex gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-amber-900">
-          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" />
-          <p>{status.unreachable ? "The prediction backend could not be reached. Check VITE_API_BASE_URL." : NOT_CONFIGURED}</p>
+        <div className="flex gap-3 rounded-2xl border border-amber-200 bg-amber-50/90 p-4 text-amber-950 sm:p-5">
+          <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-700">
+            <AlertTriangle className="h-4 w-4" />
+          </div>
+          <div>
+            <p className="text-sm font-semibold">Model unavailable</p>
+            <p className="mt-1 text-sm leading-6 text-amber-900/85">
+              {status.unreachable ? "The prediction backend could not be reached. Check VITE_API_BASE_URL." : NOT_CONFIGURED}
+            </p>
+          </div>
         </div>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <div className="space-y-4">
+      <div className="grid gap-6 xl:grid-cols-[1.02fr_.98fr]">
+        <section className="app-panel p-6 sm:p-7">
+          <div className="mb-5 flex items-center justify-between gap-3">
+            <div>
+              <p className="app-kicker">Input Image</p>
+              <h2 className="mt-2 text-xl font-bold tracking-tight text-brand-950">Upload leaf sample</h2>
+            </div>
+            <span className="rounded-full bg-mist px-3 py-1 text-xs font-medium text-sage">JPEG / PNG · 5 MB</span>
+          </div>
+
           <div
             onClick={() => inputRef.current?.click()}
             onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
             onDragLeave={() => setDragging(false)}
             onDrop={(e) => { e.preventDefault(); setDragging(false); choose(e.dataTransfer.files[0]); }}
-            className={`flex min-h-64 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed bg-white p-6 text-center transition ${dragging ? "border-brand bg-lime/30" : "border-sage/40"}`}
+            className={`group relative flex min-h-[320px] cursor-pointer flex-col items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed p-6 text-center transition duration-200 ${
+              dragging ? "border-lime bg-lime/10" : "border-brand/15 bg-mist/20 hover:border-brand/30 hover:bg-mist/40"
+            }`}
           >
             {preview ? (
-              <img src={preview} alt="Selected bean leaf" className="max-h-72 rounded-xl object-contain" />
-            ) : (
               <>
-                <UploadCloud className="mb-3 h-10 w-10 text-sage" />
-                <p className="font-bold">Drag and drop an image here</p>
-                <p className="text-sm text-sage">or click to browse</p>
+                <img src={preview} alt="Selected bean leaf" className="max-h-[360px] w-full rounded-xl object-contain" />
+                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-brand-950/55 to-transparent p-4">
+                  <p className="text-xs font-medium text-white/90">{file?.name}</p>
+                </div>
               </>
+            ) : (
+              <div className="max-w-sm">
+                <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-white text-brand-800 shadow-soft ring-1 ring-brand/10 transition group-hover:scale-[1.02]">
+                  <ImageUp className="h-7 w-7" />
+                </div>
+                <p className="mt-5 text-base font-semibold text-brand-950">Drag and drop a bean leaf image</p>
+                <p className="mt-2 text-sm leading-6 text-sage">Or click to browse from your device. Use a clear JPEG or PNG image for best results.</p>
+              </div>
             )}
             <input
               ref={inputRef}
@@ -100,45 +153,109 @@ export default function Predict() {
             />
           </div>
 
-          {error && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+          {error && (
+            <div className="mt-4 flex gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+              <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
+              <p>{error}</p>
+            </div>
+          )}
 
-          <div className="flex flex-wrap gap-3">
-            <button
-              onClick={run}
-              disabled={!file || loading || !status?.configured}
-              className="inline-flex items-center gap-2 rounded-full bg-brand px-6 py-3 font-bold text-white disabled:opacity-40"
-            >
-              {loading && <Loader2 className="h-4 w-4 animate-spin" />}
-              {loading ? "Analyzing…" : "Run prediction"}
+          <div className="mt-5 flex flex-wrap gap-3">
+            <button onClick={run} disabled={!file || loading || !status?.configured} className="app-btn-primary">
+              {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <ScanSearch className="h-4 w-4" />}
+              {loading ? "Analyzing image..." : "Run prediction"}
             </button>
-            <button onClick={reset} className="inline-flex items-center gap-2 rounded-full border border-brand/20 px-6 py-3 font-bold">
+            <button onClick={reset} className="app-btn-secondary">
               <RotateCcw className="h-4 w-4" /> Upload another image
             </button>
           </div>
-        </div>
+        </section>
 
-        <div className="rounded-2xl bg-white p-6 shadow-sm">
-          {!result && <p className="text-sage">The predicted class, confidence score, and class probabilities appear here after a real model run.</p>}
-          {result && (
-            <>
-              <p className="text-sm text-sage">Predicted class</p>
-              <p className="text-2xl font-extrabold">{result.predicted_class}</p>
-              <p className="mt-2 text-sm text-sage">Confidence: <span className="font-bold text-brand">{(result.confidence * 100).toFixed(2)}%</span></p>
-              <div className="mt-6 h-72">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={chartData} layout="vertical" margin={{ left: 20 }}>
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis type="number" domain={[0, 100]} unit="%" />
-                    <YAxis type="category" dataKey="name" width={130} />
-                    <Tooltip formatter={(v) => `${v}%`} />
-                    <Bar dataKey="percent" fill="#527C69" radius={[0, 6, 6, 0]} />
-                  </BarChart>
-                </ResponsiveContainer>
+        <section className="app-panel p-6 sm:p-7">
+          <div className="mb-5">
+            <p className="app-kicker">Prediction Result</p>
+            <h2 className="mt-2 text-xl font-bold tracking-tight text-brand-950">Model output</h2>
+          </div>
+
+          {!result && (
+            <div className="flex min-h-[320px] flex-col items-center justify-center rounded-2xl border border-dashed border-brand/15 bg-mist/20 px-6 py-10 text-center">
+              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-sage shadow-soft ring-1 ring-brand/10">
+                <Sparkles className="h-6 w-6" />
               </div>
-            </>
+              <p className="mt-4 text-base font-semibold text-brand-950">No prediction yet</p>
+              <p className="mt-2 max-w-sm text-sm leading-6 text-sage">
+                The predicted class, confidence score, and class probabilities will appear here after a real model run.
+              </p>
+            </div>
           )}
-        </div>
+
+          {result && (
+            <div className="space-y-5">
+              <div className="rounded-2xl border border-brand/10 bg-mist/30 p-5">
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-[0.16em] text-sage">Predicted class</p>
+                    <p className="mt-2 text-2xl font-extrabold tracking-tight text-brand-950">{result.predicted_class}</p>
+                  </div>
+                  <div className="rounded-xl bg-white px-4 py-3 shadow-soft ring-1 ring-brand/10">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-sage">Confidence</p>
+                    <p className="mt-1 text-xl font-extrabold text-brand-950">{confidencePct.toFixed(2)}%</p>
+                  </div>
+                </div>
+                <div className="mt-4">
+                  <div className="mb-2 flex items-center justify-between text-xs font-medium text-sage">
+                    <span>Confidence level</span>
+                    <span>{confidencePct.toFixed(2)}%</span>
+                  </div>
+                  <div className="h-2.5 overflow-hidden rounded-full bg-brand/10">
+                    <div className="h-full rounded-full bg-gradient-to-r from-brand-700 to-lime transition-all duration-500" style={{ width: `${Math.max(0, Math.min(100, confidencePct))}%` }} />
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <div className="mb-3 flex items-center justify-between">
+                  <p className="text-sm font-semibold text-brand-950">Class probabilities</p>
+                  <span className="text-xs text-sage">All classes</span>
+                </div>
+                <div className="h-72 w-full">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={chartData} layout="vertical" margin={{ top: 0, right: 8, left: 8, bottom: 0 }}>
+                      <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="rgba(16,43,37,0.08)" />
+                      <XAxis type="number" domain={[0, 100]} unit="%" tick={{ fontSize: 12, fill: "#5D7F72" }} axisLine={false} tickLine={false} />
+                      <YAxis type="category" dataKey="name" width={118} tick={{ fontSize: 12, fill: "#3D5E53" }} axisLine={false} tickLine={false} />
+                      <Tooltip content={<ChartTooltip />} cursor={{ fill: "rgba(16,43,37,0.04)" }} />
+                      <Bar dataKey="percent" fill="#527C69" radius={[0, 8, 8, 0]} maxBarSize={22} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              </div>
+            </div>
+          )}
+        </section>
       </div>
     </div>
+  );
+}
+
+function StatusPill({ status }) {
+  if (!status) {
+    return (
+      <span className="inline-flex items-center gap-2 rounded-full border border-brand/10 bg-white px-3 py-1.5 text-xs font-semibold text-sage">
+        <span className="h-1.5 w-1.5 rounded-full bg-sage-light" /> Checking model status
+      </span>
+    );
+  }
+  if (status.configured) {
+    return (
+      <span className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700">
+        <CheckCircle2 className="h-3.5 w-3.5" /> Model ready
+      </span>
+    );
+  }
+  return (
+    <span className="inline-flex items-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-700">
+      <AlertTriangle className="h-3.5 w-3.5" /> Model not configured
+    </span>
   );
 }
