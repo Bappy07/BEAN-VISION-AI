@@ -29,7 +29,14 @@ def model_status():
 
 
 @app.post("/api/predict")
-async def predict(file: UploadFile = File(...)):
+async def predict(file: UploadFile = File(...), model: str = "resnet50"):
+    requested_model = model.strip().lower()
+    if requested_model != predictor.arch:
+        raise HTTPException(
+            503,
+            f"Model '{requested_model}' is not configured on this backend yet. "
+            f"Currently configured model: '{predictor.arch}'.",
+        )
     if file.content_type not in ALLOWED_TYPES:
         raise HTTPException(415, "Unsupported file type. Upload a JPEG or PNG image.")
     data = await file.read()

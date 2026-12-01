@@ -15,6 +15,11 @@ import { getModelStatus, predictImage } from "../api.js";
 const ACCEPT = ["image/jpeg", "image/png"];
 const MAX_BYTES = 5 * 1024 * 1024;
 const NOT_CONFIGURED = "Model inference is not configured yet. Please configure a compatible trained checkpoint.";
+const MODEL_OPTIONS = [
+  { id: "resnet50", label: "ResNet50" },
+  { id: "vit_b_16", label: "ViT-B/16" },
+  { id: "hybrid", label: "Hybrid (ResNet50 + ViT-B/16)" },
+];
 
 function ChartTooltip({ active, payload, label }) {
   if (!active || !payload?.length) return null;
@@ -34,6 +39,7 @@ export default function Predict() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [dragging, setDragging] = useState(false);
+  const [model, setModel] = useState("resnet50");
   const inputRef = useRef(null);
 
   useEffect(() => {
@@ -58,7 +64,7 @@ export default function Predict() {
     setLoading(true);
     setError("");
     try {
-      setResult(await predictImage(file));
+      setResult(await predictImage(file, model));
     } catch (e) {
       setError(e.response?.data?.detail || "Prediction failed. The backend may be unreachable.");
     } finally {
@@ -111,12 +117,29 @@ export default function Predict() {
 
       <div className="grid gap-6 xl:grid-cols-[1.02fr_.98fr]">
         <section className="app-panel p-6 sm:p-7">
-          <div className="mb-5 flex items-center justify-between gap-3">
+          <div className="mb-5 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <p className="app-kicker">Input Image</p>
               <h2 className="mt-2 text-xl font-bold tracking-tight text-brand-950">Upload leaf sample</h2>
             </div>
-            <span className="rounded-full bg-mist px-3 py-1 text-xs font-medium text-sage">JPEG / PNG · 5 MB</span>
+            <div className="flex flex-col gap-2 sm:items-end">
+              <span className="w-fit rounded-full bg-mist px-3 py-1 text-xs font-medium text-sage">JPEG / PNG · 5 MB</span>
+              <label className="flex flex-col gap-1.5 sm:items-end">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-sage">Model</span>
+                <select
+                  value={model}
+                  onChange={(e) => setModel(e.target.value)}
+                  className="w-full rounded-xl border border-brand/10 bg-white px-3 py-2 text-sm font-medium text-brand-950 shadow-soft transition focus:border-brand/25 focus:outline-none focus:ring-2 focus:ring-lime/60 sm:w-[240px]"
+                  aria-label="Select prediction model"
+                >
+                  {MODEL_OPTIONS.map((option) => (
+                    <option key={option.id} value={option.id}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
           </div>
 
           <div

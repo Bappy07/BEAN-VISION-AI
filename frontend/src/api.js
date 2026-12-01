@@ -7,8 +7,8 @@ const api = axios.create({
 
 export const getModelStatus = () => api.get("/api/model/status").then((r) => r.data);
 
-export const predictImage = (file) => {
+export const predictImage = (file, model = "resnet50") => {
   const form = new FormData();
   form.append("file", file);
-  return api.post("/api/predict", form).then((r) => r.data);
+  return api.post("/api/predict", form, { params: { model } }).then((r) => r.data);
 };
