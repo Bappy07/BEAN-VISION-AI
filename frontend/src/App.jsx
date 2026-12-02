@@ -13,6 +13,10 @@ import Home from "./pages/Home.jsx";
 import Predict from "./pages/Predict.jsx";
 import Dataset from "./pages/Dataset.jsx";
 import Performance from "./pages/Performance.jsx";
+import History from "./pages/History.jsx";
+import Login from "./pages/Login.jsx";
+import Register from "./pages/Register.jsx";
+import Dashboard from "./pages/Dashboard.jsx";
 
 const links = [
   { to: "/", label: "Overview", icon: Leaf, description: "Research summary" },
@@ -142,8 +146,12 @@ export default function App() {
               <Routes>
                 <Route path="/" element={<Home />} />
                 <Route path="/predict" element={<Predict />} />
-                <Route path="/dataset" element={<Dataset />} />
+                <Route path="/history" element={<History />} />
+                <Route path="/login" element={<Login />} />
+                <Route path="/register" element={<Register />} />
+                <Route path="/dashboard" element={<Dashboard />} />
                 <Route path="/performance" element={<Performance />} />
+                <Route path="/dataset" element={<Dataset />} />
               </Routes>
             </div>
           </main>

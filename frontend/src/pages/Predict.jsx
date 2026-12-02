@@ -21,6 +21,47 @@ const MODEL_OPTIONS = [
   { id: "resnet50_swin_t_hybrid", label: "Hybrid (ResNet50 + Swin-T)", available: false, reason: "Hybrid inference is not wired into the backend yet." },
 ];
 
+// Persisted prediction history in localStorage
+const HISTORY_KEY = "bean_vision_prediction_history";
+const MAX_HISTORY = 50;
+
+function loadHistory() {
+  try {
+    const stored = localStorage.getItem(HISTORY_KEY);
+    return stored ? JSON.parse(stored) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveHistory(history) {
+  try {
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+  } catch {
+    // Ignore storage errors (private browser mode, etc.)
+  }
+}
+
+function addToHistory(prediction) {
+  const history = loadHistory();
+  const entry = {
+    id: Date.now().toString(),
+    predicted_class: prediction.predicted_class,
+    confidence: prediction.confidence,
+    timestamp: new Date().toISOString(),
+    model: prediction.model,
+  };
+  // Keep only most recent MAX_HISTORY entries
+  const updated = [entry, ...history].filter(
+    (e, idx, self) => self.findIndex((f) => f.id === e.id) === idx
+  ).slice(0, MAX_HISTORY);
+  saveHistory(updated);
+}
+
+function clearHistory() {
+  localStorage.removeItem(HISTORY_KEY);
+}
+
 function ChartTooltip({ active, payload, label }) {
   if (!active || !payload?.length) return null;
   return (
@@ -40,6 +81,7 @@ export default function Predict() {
   const [loading, setLoading] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [model, setModel] = useState("resnet50");
+  const [history, setHistory] = useState(loadHistory);
   const inputRef = useRef(null);
 
   useEffect(() => {
@@ -260,6 +302,39 @@ export default function Predict() {
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
+              </div>
+            </div>
+          )}
+          {/* Prediction history section */}
+          {history.length > 0 && (
+            <div className="mt-6 pt-6 border-t border-brand/10">
+              <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
+                <button
+                  onClick={() => clearHistory()}
+                  className="flex-1 rounded-md border-2 border-brand/20 bg-brand/5 px-4 py-2 text-sm font-medium text-brand-900 hover:bg-brand/20 focus:outline-none focus:ring-2 focus:ring-brand/30 transition-colors"
+                >
+                  Clear History
+                </button>
+                <Link
+                  to="/history"
+                  className="flex-1 rounded-md border-2 border-brand/40 bg-brand/5 px-4 py-2 text-sm font-medium text-brand-900 hover:bg-brand/40 focus:outline-none focus:ring-2 focus:ring-brand/30 transition-colors"
+                >
+                  View History
+                </Link>
+              </div>
+              <div className="mt-4 sm:mt-0 space-y-2 max-h-80 overflow-y-auto">
+                {history.map((entry) => (
+                  <div
+                    key={entry.id}
+                    className="flex items-center gap-3 rounded-md border border-brand/15 bg-brand/5 px-3 py-2 text-xs font-medium text-sage hover:bg-brand/10 transition-colors"
+                  >
+                    <span className="w-3 h-3 rounded-full bg-sage-light" />
+                    <div>
+                      <p className="font-medium text-brand-950">{entry.predicted_class}</p>
+                      <p className="text-[10px] text-brand/60">{entry.timestamp.slice(11, 16)}</p>
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
           )}
