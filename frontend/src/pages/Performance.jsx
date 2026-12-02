@@ -86,12 +86,60 @@ export default function Performance() {
       </section>
 
       <section className="app-panel p-6 sm:p-7">
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="app-kicker">Visual Comparison</p>
-            <h2 className="mt-2 text-xl font-bold tracking-tight text-brand-950">Accuracy by model</h2>
-          </div>
+        <p className="app-kicker">Research Model Performance</p>
+        <h2 className="mt-2 text-xl font-bold tracking-tight text-brand-950">Model comparison on group-aware test set</h2>
+        <p className="mt-2 text-sm leading-6 text-sage">
+          These results are based on the experimental evaluation of the three models
+          using the same test dataset. The reported Hybrid result has not been independently reproduced.
+        </p>
+        <div className="mt-4 overflow-x-auto rounded-2xl border border-brand/10">
+          <table className="app-table w-full">
+            <thead>
+              <tr>
+                <th className="text-left">Model</th>
+                <th className="text-left">Correct Predictions</th>
+                <th className="text-left">Test Accuracy</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr className="border-b">
+                <td className="font-semibold text-brand-950">ResNet50</td>
+                <td>470 / 477</td>
+                <td>
+                  <div className="flex items-baseline">
+                    <span className="text-sm font-medium text-brand-900">98.53%</span>
+                  </div>
+                </td>
+              </tr>
+              <tr className="border-b">
+                <td className="font-semibold text-brand-950">Swin-T</td>
+                <td>473 / 477</td>
+                <td>
+                  <div className="flex items-baseline">
+                    <span className="text-sm font-medium text-brand-900">99.16%</span>
+                  </div>
+                </td>
+              </tr>
+              <tr className="border-b bg-mist/50">
+                <td className="font-semibold text-brand-950">ResNet50-Swin-T Hybrid</td>
+                <td>476 / 477</td>
+                <td>
+                  <div className="flex items-baseline">
+                    <span className="text-sm font-medium text-brand-900">99.79%</span>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
         </div>
+        <p className="mt-3 text-xs leading-6 text-sage">
+          Highest accuracy: ResNet50-Swin-T Hybrid (99.79%).
+        </p>
+      </section>
+
+      <section className="app-panel p-6 sm:p-7">
+        <p className="app-kicker">Visual Comparison</p>
+        <h2 className="mt-2 text-xl font-bold tracking-tight text-brand-950">Accuracy by model</h2>
         <p className="mt-3 max-w-4xl text-xs leading-6 text-sage sm:text-sm">
            All three displayed results use the supplied 477-image group-aware test set.
         </p>

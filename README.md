@@ -209,6 +209,114 @@ Results from the current supplied research files:
 
 ---
 
+## Technical source inventory and methodology
+
+The authoritative implementation source for the Swin-T and Hybrid inference
+configuration is:
+
+```text
+C:\Users\h\Downloads\Models.ipynb
+```
+
+Relevant notebook source:
+
+- **Cell 18:** Combined Swin-T and ResNet50–Swin-T feature extraction,
+  classifier training, and backbone checkpoint saving.
+- **Cell 22:** Standalone Swin-T training with a `Linear(768, 5)` head.
+- **Cell 23:** Standalone Swin-T checkpoint loading and inference preprocessing.
+- **Cell 24:** ResNet50–Swin-T Hybrid training, classifier definition, and
+  `hybrid_checkpoint.pth` saving.
+- **Cell 27:** Separate feature-level ablation experiments, including the
+  `Swin_T_Only` classifier used by the packaged ablation checkpoint.
+- **Cell 29:** Research-report packaging and checkpoint inventory.
+
+### Verified preprocessing
+
+The dataset and inference paths convert every image to RGB, resize directly to
+`224 × 224`, convert to a tensor, and normalize with ImageNet statistics:
+
+```python
+mean=[0.485, 0.456, 0.406]
+std=[0.229, 0.224, 0.225]
+```
+
+No center crop is used. Cells 18, 22, 23, and 24 use this same basic
+preprocessing for evaluation/testing and inference. Any training augmentation
+must be attributed to its individual experiment; the verified Cell 18 and
+Cell 24 pipelines describe frozen backbones and no augmentation.
+
+### Verified labels and feature extraction
+
+The class order in the notebook is:
+
+```text
+Angular Leaf Spot
+Anthracnose
+Fresh Leaf
+Mosaic Virus
+Rust
+```
+
+The verified Hybrid extraction path is:
+
+```text
+ResNet50 (IMAGENET1K_V2, fc=Identity) → 2048 features
+Swin-T (IMAGENET1K_V1, head=Identity) → 768 features
+concat([ResNet50 features, Swin-T features]) → 2816 features
+```
+
+The Hybrid classifier is exactly:
+
+```python
+nn.Sequential(
+    nn.BatchNorm1d(2816),
+    nn.Linear(2816, 512),
+    nn.ReLU(),
+    nn.Dropout(0.3),
+    nn.Linear(512, 5),
+)
+```
+
+### Verified Hybrid checkpoint inventory
+
+The three files required by the verified Hybrid pipeline are:
+
+```text
+05_Model_Checkpoints/resnet50_backbone.pth
+05_Model_Checkpoints/swin_t_backbone.pth
+01_Hybrid_Training_and_Test_Results/hybrid_checkpoint.pth
+```
+
+The Hybrid checkpoint metadata confirms `feature_dim=2816`,
+`resnet_feature_dim=2048`, `swin_feature_dim=768`, and the class order above.
+The missing ResNet `fc.weight`/`fc.bias` and Swin `head.weight`/`head.bias`
+keys are intentional because those classification heads were replaced with
+`nn.Identity()` before the backbone checkpoints were saved.
+
+### Swin-T checkpoint distinction
+
+The packaged file:
+
+```text
+04_Ablation_Study/Swin_T_Only/best_checkpoint.pth
+```
+
+belongs to the separate Cell 27 ablation experiment. Its classifier is:
+
+```text
+BatchNorm1d(768) → Linear(768, 512) → ReLU → Dropout(0.3) → Linear(512, 5)
+```
+
+It is **not** the standalone Cell 18/22 Swin-T classifier, which is
+`Linear(768, 5)`. The original Cell 18 standalone Swin-T classifier checkpoint
+was not present in the inspected package. These experiments and their metrics
+must not be treated as interchangeable or combined.
+
+No missing Swin-T checkpoint, result, or metric is inferred from the available
+files.
+
+---
+
 ## Deployment
 
 ### Backend on Render
