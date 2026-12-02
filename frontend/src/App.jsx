@@ -17,6 +17,13 @@ import History from "./pages/History.jsx";
 import Login from "./pages/Login.jsx";
 import Register from "./pages/Register.jsx";
 import Dashboard from "./pages/Dashboard.jsx";
+import ResearchWorkspace from "./pages/ResearchWorkspace.jsx";
+import TrainingAnalytics from "./pages/TrainingAnalytics.jsx";
+import ModelEvaluation from "./pages/ModelEvaluation.jsx";
+import ModelComparison from "./pages/ModelComparison.jsx";
+import ModelRegistry from "./pages/ModelRegistry.jsx";
+import PredictionWorkspace from "./pages/PredictionWorkspace.jsx";
+import MyExperiments from "./pages/MyExperiments.jsx";
 
 const links = [
   { to: "/", label: "Overview", icon: Leaf, description: "Research summary" },
@@ -150,6 +157,13 @@ export default function App() {
                 <Route path="/login" element={<Login />} />
                 <Route path="/register" element={<Register />} />
                 <Route path="/dashboard" element={<Dashboard />} />
+                <Route path="/research-workspace" element={<ResearchWorkspace />} />
+                <Route path="/training-analytics" element={<TrainingAnalytics />} />
+                <Route path="/model-evaluation" element={<ModelEvaluation />} />
+                <Route path="/model-comparison" element={<ModelComparison />} />
+                <Route path="/model-registry" element={<ModelRegistry />} />
+                <Route path="/prediction-workspace" element={<PredictionWorkspace />} />
+                <Route path="/my-experiments" element={<MyExperiments />} />
                 <Route path="/performance" element={<Performance />} />
                 <Route path="/dataset" element={<Dataset />} />
               </Routes>
