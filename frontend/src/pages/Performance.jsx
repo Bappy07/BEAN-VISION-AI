@@ -77,15 +77,6 @@ export default function Performance() {
       </section>
 
       <section className="app-panel p-6 sm:p-7">
-        <p className="app-kicker">Detailed Metrics</p>
-        <h2 className="mt-2 text-xl font-bold tracking-tight text-brand-950">Current research results</h2>
-        <p className="mt-2 text-sm leading-6 text-sage">Metrics transcribed from the supplied ResNet50, Swin-T, and ResNet50–Swin-T Hybrid research files.</p>
-        <div className="mt-5">
-          <ResultsTable rows={RESEARCH_MODELS} />
-        </div>
-      </section>
-
-      <section className="app-panel p-6 sm:p-7">
         <p className="app-kicker">Research Model Performance</p>
         <h2 className="mt-2 text-xl font-bold tracking-tight text-brand-950">Model comparison on group-aware test set</h2>
         <p className="mt-2 text-sm leading-6 text-sage">
