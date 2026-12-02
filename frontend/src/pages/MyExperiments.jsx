@@ -22,6 +22,9 @@ export default function MyExperiments() {
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [deleteExperimentId, setDeleteExperimentId] = useState("");
   const [showUpload, setShowUpload] = useState(false);
+  const [files, setFiles] = useState([]);
+  const [uploadStatus, setUploadStatus] = useState({ type: "idle", message: "" });
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
   const navigate = useNavigate();
   const ref = useRef(null);
 

@@ -236,32 +236,52 @@ export default function ResearchWorkspace() {
     setUploadStatus({ type: "uploading", message: "Uploading files to experiment..." });
 
     try {
-      const formData = new FormData();
-      files.forEach((file) => formData.append("files", file));
-
-      const response = await fetch("/api/experiments/{experiment_id}/upload", {
-        method: "POST",
-        body: formData,
-      });
-
-      if (response.ok) {
-        setUploadStatus({
-          type: "success",
-          message: "Files uploaded to experiment successfully!",
-        });
-        // Reset files and analysis
-        setFiles([]);
-        setAnalysis(null);
-        setFileType("");
-        setFileContentPreview("");
-        navigate("/my-experiments");
-      } else {
-        const errorData = await response.json();
+      // Create a new experiment to hold the uploaded files; the upload
+      // endpoint requires an existing experiment id.
+      const apiBase =
+        import.meta.env.VITE_API_BASE_URL || "https://bean-vision-ai-api.onrender.com";
+      const createResponse = await fetch(
+        `${apiBase}/api/experiments?name=${encodeURIComponent(files[0]?.name || "Research Upload")}`,
+        { method: "POST" }
+      );
+      if (!createResponse.ok) {
+        const createError = await createResponse.json().catch(() => ({}));
         setUploadStatus({
           type: "error",
-          message: errorData.detail || "Upload failed.",
+          message: createError.detail || "Failed to create experiment.",
         });
+        return;
       }
+      const { experiment_id } = await createResponse.json();
+
+      // The backend accepts one file per upload request.
+      for (const file of files) {
+        const formData = new FormData();
+        formData.append("file", file);
+        const response = await fetch(
+          `${apiBase}/api/experiments/${experiment_id}/upload`,
+          { method: "POST", body: formData }
+        );
+        if (!response.ok) {
+          const errorData = await response.json().catch(() => ({}));
+          setUploadStatus({
+            type: "error",
+            message: errorData.detail || "Upload failed.",
+          });
+          return;
+        }
+      }
+
+      setUploadStatus({
+        type: "success",
+        message: "Files uploaded to experiment successfully!",
+      });
+      // Reset files and analysis
+      setFiles([]);
+      setAnalysis(null);
+      setFileType("");
+      setFileContentPreview("");
+      navigate("/my-experiments");
     } catch (error) {
       setUploadStatus({
         type: "error",

@@ -18,6 +18,8 @@ import {
   YAxis,
   Legend,
   PieChart,
+  Pie,
+  Cell,
 } from "recharts";
 import {
   CLASSES,
@@ -602,19 +604,22 @@ export default function ModelEvaluation() {
                       Per-Class F1-score Bar Chart
                     </p>
                     <ResponsiveContainer width="100%" height="200">
-                      <PieChart dataKey="name" data={evaluationData.per_class.map((c) => ({
-                        name: c.class,
-                        value: c.f1_score || 0,
-                      }))}>
-                        <PieChart.Cell
+                      <PieChart>
+                        <Pie
                           dataKey="value"
-                          fill={({ index: i }) => ["#527C69", "#84CC16", "#E74C3C", "#FDB813", "#4A90E2"][i]}
-                        />
-                        <PieChart.Label
-                          formatter={({ name: string, value: number }) => {
-                            return `${name}: ${value.toFixed(1)}`;
-                          }}
-                        />
+                          data={evaluationData.per_class.map((c) => ({
+                            name: c.class,
+                            value: c.f1_score || 0,
+                          }))}
+                          label={({ payload, value }) => `${payload?.name}: ${Number(value).toFixed(1)}`}
+                        >
+                          {evaluationData.per_class.map((c, i) => (
+                            <Cell
+                              key={c.class}
+                              fill={["#527C69", "#84CC16", "#E74C3C", "#FDB813", "#4A90E2"][i % 5]}
+                            />
+                          ))}
+                        </Pie>
                       </PieChart>
                     </ResponsiveContainer>
                   </div>

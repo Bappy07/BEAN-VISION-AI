@@ -9,6 +9,15 @@ import {
   FileText,
   Upload,
 } from "lucide-react";
+import {
+  ResponsiveContainer,
+  BarChart,
+  CartesianGrid,
+  XAxis,
+  YAxis,
+  Legend,
+  Bar,
+} from "recharts";
 
 export default function PredictionWorkspace() {
   const [files, setFiles] = useState([]);
