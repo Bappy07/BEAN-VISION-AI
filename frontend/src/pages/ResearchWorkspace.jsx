@@ -15,22 +15,45 @@ import {
 
 export default function ResearchWorkspace() {
   const [files, setFiles] = useState([]);
-  const [uploadStatus, setUploadStatus] = useState({
-    type: "idle",
-    message: "",
-  });
-  const [analysis, setAnalysis] = useState(any(null))
-  const [fileType, setFileType] = useState(string(""))
-  const [fileContentPreview, setFileContentPreview] = useState(string(""))
+  const [uploadStatus, setUploadStatus] = useState({ type: "idle", message: "" });
+  const [analysis, setAnalysis] = useState(null);
+  const [fileType, setFileType] = useState("");
+  const [fileContentPreview, setFileContentPreview] = useState("");
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const navigate = useNavigate();
   const ref = useRef(null);
 
-            const handleFileSelect = (e) => {
+  const handleFileSelect = (e) => {
     const selectedFiles = Array.from(e.target.files);
-    setFiles(prev => [...prev, ...selectedFiles]);
-    e.target.value = "";
-  };;
+    setFiles(prev => {
+      // Limit to 5 files and 25MB total
+      const totalSize = prev.reduce(
+        (sum, f) => sum + f.size,
+        0
+      ) + selectedFiles.reduce((sum, f) => sum + f.size, 0);
+      if (totalSize > 25 * 1024 * 1024) {
+        setUploadStatus({
+          type: "error",
+          message: "Total file size exceeds 25MB limit.",
+        });
+        return prev;
+      }
+      if (selectedFiles.length > 5) {
+        setUploadStatus({
+          type: "error",
+          message: "Maximum 5 files allowed.",
+        });
+        return prev;
+      }
+      return [...prev, ...selectedFiles];
+    });
+    e.target.value = ""; // Reset input for repeated selection
+  };
+
+  const handleDragOver = (e) => {
+    e.preventDefault();
+    e.dataTransfer.effectAllowed = "copy";
+    setUploadStatus({ type: "idle", message: "" });
   };
 
   const handleDrop = async (e) => {
@@ -39,19 +62,19 @@ export default function ResearchWorkspace() {
     const files = Array.from(e.dataTransfer.files);
     if (files.length === 0) return;
 
-    setFiles(prev = {
+    setFiles(prev => {
       const totalSize = prev.reduce(
         (sum, f) => sum + f.size,
         0
       ) + files.reduce((sum, f) => sum + f.size, 0);
-      if (totalSize  25 * 1024 * 1024) {
+      if (totalSize > 25 * 1024 * 1024) {
         setUploadStatus({
           type: "error",
           message: "Total file size exceeds 25MB limit.",
         });
         return prev;
       }
-      if (files.length + prev.length  5) {
+      if (files.length + prev.length > 5) {
         setUploadStatus({
           type: "error",
           message: "Maximum 5 files allowed.",
@@ -67,7 +90,7 @@ export default function ResearchWorkspace() {
     }
   };
 
-  const processFile = async (file) = {
+  const processFile = async (file) => {
     setIsAnalyzing(true);
     setUploadStatus({ type: "uploading", message: `Analyzing ${file.name}...` });
 
@@ -93,30 +116,30 @@ export default function ResearchWorkspace() {
         // Parse CSV content
         const text = textDecoder.decode(contentBytes);
         const lines = text.split("\n");
-        const headers = lines[0].split(",").map((h) = h.trim());
+        const headers = lines[0].split(",").map((h) => h.trim());
 
         result = {
           file_type: "csv",
           filename: file.name,
           headers,
           row_count: lines.length - 1,
-          content_preview preview,
+          content_preview: preview,
         };
 
         // Try to determine CSV subtype
-        const headerLower = headers.map((h) = h.toLowerCase());
+        const headerLower = headers.map((h) => h.toLowerCase());
         if (
-          headerLower.some((h) = h.includes("epoch")) &&
-          headerLower.some((h) = h.includes("accuracy"))
+          headerLower.some((h) => h.includes("epoch")) &&
+          headerLower.some((h) => h.includes("accuracy"))
         ) {
           result.subtype = "training_history";
         } else if (
-          headerLower.some((h) = h.includes("precision")) &&
-          headerLower.some((h) = h.includes("recall"))
+          headerLower.some((h) => h.includes("precision")) &&
+          headerLower.some((h) => h.includes("recall"))
         ) {
           result.subtype = "classification_report";
         } else if (
-          headerLower.some((h) = h.includes("confusion")) ||
+          headerLower.some((h) => h.includes("confusion")) ||
           headerLower.length <= 10
         ) {
           result.subtype = "confusion_matrix";
@@ -169,7 +192,7 @@ export default function ResearchWorkspace() {
         result = {
           file_type: "unknown",
           filename: file.name,
-          note: "Unsupported file type. Supported CSV, JSON, TXT (classification reports, confusion matrices)",
+          note: "Unsupported file type. Supported: CSV, JSON, TXT (classification reports, confusion matrices)",
         };
       }
 
@@ -195,11 +218,11 @@ export default function ResearchWorkspace() {
     }
   };
 
-  const analyzeExistingFile = (file) = {
+  const analyzeExistingFile = (file) => {
     const reader = new FileReader();
     reader.onload = (e) => {
       if (e.target?.result) {
-        const content = e.target.result ;
+        const content = e.target.result;
         // Process the file content
         setFileContentPreview(content.substring(0, 500));
       }
@@ -207,18 +230,18 @@ export default function ResearchWorkspace() {
     reader.readAsText(file);
   };
 
-  const uploadToExperiment = async () = {
+  const uploadToExperiment = async () => {
     if (!files.length || !analysis) return;
 
     setUploadStatus({ type: "uploading", message: "Uploading files to experiment..." });
 
     try {
       const formData = new FormData();
-      files.forEach((file) = formData.append("files", file));
+      files.forEach((file) => formData.append("files", file));
 
       const response = await fetch("/api/experiments/{experiment_id}/upload", {
         method: "POST",
-        body formData,
+        body: formData,
       });
 
       if (response.ok) {
@@ -248,32 +271,32 @@ export default function ResearchWorkspace() {
   };
 
   return (
-    <div className="min-h-screen bg-brand-950 p-6 sm:p-8"
-      <div className="max-w-6xl mx-auto bg-white rounded-2xl p-8 sm:p-10 shadow-2xl"
-        <div className="flex items-center justify-between mb-6"
-          <h2 className="text-3xl font-bold text-brand-950"
+    <div className="min-h-screen bg-brand-950 p-6 sm:p-8">
+      <div className="max-w-6xl mx-auto bg-white rounded-2xl p-8 sm:p-10 shadow-2xl">
+        <div className="flex items-center justify-between mb-6">
+          <h2 className="text-3xl font-bold text-brand-950">
             Research Workspace
-          </h2
+          </h2>
           <button
-            onClick={() = ref.current?.click()}
+            onClick={() => ref.current?.click()}
             className="inline-flex items-center gap-2 rounded-md border-2 border-brand/40 px-4 py-2 text-sm font-medium text-brand-600 hover:bg-brand/10 focus:outline-none focus:ring-2 focus:ring-brand/30 transition-colors"
             aria-label="Upload research files"
-          
-            <X className="h-4 w-4" / Upload Files
-          </button
-        </div
+          >
+            <X className="h-4 w-4" /> Upload Files
+          </button>
+        </div>
 
         {/* Drop Zone */}
-        <div className="border-2 border-brand/20 bg-brand/5 rounded-2xl p-8 sm:p-10 mb-8 text-center cursor-pointer hover:border-brand/30 transition-colors"
-          <div className="h-12 w-12 mx-auto mb-4 flex items-center justify-center"
-            <Upload className="h-6 w-6 text-brand/40" /
-          </div
-          <h3 className="text-lg font-medium text-brand-900 mb-2"
+        <div className="border-2 border-brand/20 bg-brand/5 rounded-2xl p-8 sm:p-10 mb-8 text-center cursor-pointer hover:border-brand/30 transition-colors">
+          <div className="h-12 w-12 mx-auto mb-4 flex items-center justify-center">
+            <Upload className="h-6 w-6 text-brand/40" />
+          </div>
+          <h3 className="text-lg font-medium text-brand-900 mb-2">
             Drag & drop research files here
-          </h3
-          <p className="text-sm text-brand/400"
+          </h3>
+          <p className="text-sm text-brand/400">
             CSV, JSON, TXT classification reports, or confusion matrices
-          </p
+          </p>
           <input
             type="file"
             ref={ref}
@@ -281,181 +304,181 @@ export default function ResearchWorkspace() {
             accept=".csv,.json,.txt"
             onChange={handleFileSelect}
             className="hidden"
-          /
-          <p className="text-sm text-brand/500 mt-2"
-            <span onClick={() = ref.current?.click()}or browse files</span
-          </p
-        </div
+          />
+          <p className="text-sm text-brand/500 mt-2">
+            <span onClick={() => ref.current?.click()}>or browse files</span>
+          </p>
+        </div>
 
         {/* File List */}
-        {files.length  0 && (
-          <div className="mb-6"
-            <h4 className="text-font-medium text-brand-900 mb-3"
+        {files.length > 0 && (
+          <div className="mb-6">
+            <h4 className="text-font-medium text-brand-900 mb-3">
               Selected Files ({files.length})
-            </h4
-            <div className="grid grid-cols-2 gap-2"
-              {files.map((file, index) = (
+            </h4>
+            <div className="grid grid-cols-2 gap-2">
+              {files.map((file, index) => (
                 <div
                   key={index}
                   className="rounded-md border border-brand/15 bg-brand/5 p-3 text-xs text-brand/40"
-                
-                  <span className="font-medium text-brand-800"{file.name}</span
-                  <span className="ml-auto"
+                >
+                  <span className="font-medium text-brand-800">{file.name}</span>
+                  <span className="ml-auto">
                     {formatFileSize(file.size)}
-                  </span
-                </div
+                  </span>
+                </div>
               ))}
-            </div
-          </div
+            </div>
+          </div>
         )}
 
         {/* Analysis Results */}
         {analysis && (
-          <div className="bg-brand-50 rounded-2xl p-6 mb-8 border-t border-brand/10"
-            <h4 className="text-font-medium text-brand-900 mb-4"
+          <div className="bg-brand-50 rounded-2xl p-6 mb-8 border-t border-brand/10">
+            <h4 className="text-font-medium text-brand-900 mb-4">
               Analysis Results
-            </h4
+            </h4>
 
             {analysis.file_type === "csv" && (
-              <div
-                <p className="text-sm text-brand/500 mb-2"File Type: {analysis.subtype || "generic"}</p
-                <p className="text-sm text-brand/500"
+              <div>
+                <p className="text-sm text-brand/500 mb-2">File Type: {analysis.subtype || "generic"}</p>
+                <p className="text-sm text-brand/500">
                   Headers: {analysis.headers?.join(", ") || "None"}
-                </p
-                <p className="text-sm text-brand/500"
+                </p>
+                <p className="text-sm text-brand/500">
                   Rows: {analysis.row_count || 0}
-                </p
+                </p>
 
                 {analysis.subtype === "training_history" && (
-                  <div className="mt-4"
-                    <p className="text-font-medium text-brand-800"Training History Detected</p
-                    <p className="text-sm text-brand/400"
+                  <div className="mt-4">
+                    <p className="text-font-medium text-brand-800">Training History Detected</p>
+                    <p className="text-sm text-brand/400">
                       Epoch range: {(
                         analysis.epochs
                           ? `${analysis.epochs[0]} - ${analysis.epochs[analysis.epochs.length - 1]}`
                           : "Detecting..."
                       )}
-                      </p
+                      </p>
                     {analysis.best_val_epoch !== null && (
-                      <p className="text-sm text-brand/400"
-                        Best validation accuracy: {best_val_accuracy !== null
-                          ? `${analysis.best_val_accuracy:.2f}%`
+                      <p className="text-sm text-brand/400">
+                        Best validation accuracy: {analysis.best_val_accuracy !== null
+                          ? `${analysis.best_val_accuracy.toFixed(2)}%`
                           : "N/A"}
-                      </p
-                    )
-                    {analysis.final_val_accuracy !== null && (
-                      <p className="text-sm text-brand/400"
-                        Final validation accuracy: {analysis.final_val_accuracy !== null
-                          ? `${analysis.final_val_accuracy:.2f}%`
-                          : "N/A"}
-                      </p
+                      </p>
                     )}
-                  </div
+                    {analysis.final_val_accuracy !== null && (
+                      <p className="text-sm text-brand/400">
+                        Final validation accuracy: {analysis.final_val_accuracy !== null
+                          ? `${analysis.final_val_accuracy.toFixed(2)}%`
+                          : "N/A"}
+                      </p>
+                    )}
+                  </div>
                 )}
 
                 {analysis.subtype === "classification_report" && (
-                  <div className="mt-4"
-                    <p className="text-font-medium text-brand-800"Classification Report</p
+                  <div className="mt-4">
+                    <p className="text-font-medium text-brand-800">Classification Report</p>
                     {analysis.overall_accuracy !== null && (
-                      <p className="text-sm text-brand/400"
-                        Overall Accuracy: {analysis.overall_accuracy:.2f}%
-                      </p
+                      <p className="text-sm text-brand/400">
+                        Overall Accuracy: {analysis.overall_accuracy.toFixed(2)}%
+                      </p>
                     )}
                     {analysis.macro_avg && (
-                      <p className="text-sm text-brand/400"
+                      <p className="text-sm text-brand/400">
                         Macro F1: {analysis.macro_avg.f1_score !== null
-                          ? `${analysis.macro_avg.f1_score:.2f}`
+                          ? `${analysis.macro_avg.f1_score.toFixed(2)}`
                           : "N/A"}
-                      </p
+                      </p>
                     )}
-                    {analysis.per_class && analysis.per_class.length  0 && (
-                      <p className="text-sm text-brand/400"
+                    {analysis.per_class && analysis.per_class.length > 0 && (
+                      <p className="text-sm text-brand/400">
                         {analysis.per_class.length} classes detected
-                      </p
+                      </p>
                     )}
-                  </div
+                  </div>
                 )}
 
                 {analysis.subtype === "confusion_matrix" && (
-                  <div className="mt-4"
-                    <p className="text-font-medium text-brand-800"Confusion Matrix</p
+                  <div className="mt-4">
+                    <p className="text-font-medium text-brand-800">Confusion Matrix</p>
                     {analysis.overall_accuracy !== null && (
-                      <p className="text-sm text-brand/400"
-                        Overall Accuracy: {analysis.overall_accuracy:.2f}%
-                      </p
+                      <p className="text-sm text-brand/400">
+                        Overall Accuracy: {analysis.overall_accuracy.toFixed(2)}%
+                      </p>
                     )}
-                    {analysis.per_class_accuracy && analysis.per_class_accuracy.length  0 && (
-                      <p className="text-sm text-brand/400"
+                    {analysis.per_class_accuracy && analysis.per_class_accuracy.length > 0 && (
+                      <p className="text-sm text-brand/400">
                         {analysis.per_class_accuracy.length} classes with accuracy data
-                      </p
+                      </p>
                     )}
-                  </div
+                  </div>
                 )}
 
                 {analysis.subtype === "generic" && (
-                  <div className="mt-4 p-4 bg-brand/5 rounded-md"
-                    <p className="text-sm text-brand/500"
+                  <div className="mt-4 p-4 bg-brand/5 rounded-md">
+                    <p className="text-sm text-brand/500">
                       Generic CSV file detected. Headers: {analysis.headers?.join(", ") ||
                         "None"}
-                    </p
-                    <p className="text-sm text-brand/400"
+                    </p>
+                    <p className="text-sm text-brand/400">
                       Use the experiment upload to perform full analysis.
-                    </p
-                  </div
+                    </p>
+                  </div>
                 )}
-              </div
+              </div>
             )}
 
             {analysis.file_type === "json" && (
-              <div
-                <p className="text-sm text-brand/500 mb-2"JSON Subtype: {analysis.subtype || "unknown"}</p
+              <div>
+                <p className="text-sm text-brand/500 mb-2">JSON Subtype: {analysis.subtype || "unknown"}</p>
                 {analysis.data_preview && (
-                  <p className="text-xs text-brand/400 line-clamp-3"
+                  <p className="text-xs text-brand/400 line-clamp-3">
                     {analysis.data_preview}
-                  </p
+                  </p>
                 )}
-              </div
+              </div>
             )}
 
             {analysis.file_type === "error" && (
-              <div className="mt-4 p-4 rounded-md bg-red-500/10 border-red-500/20"
-                <p className="text-red-400 text-sm"{analysis.error || "Unknown error"}</p
-              </div
+              <div className="mt-4 p-4 rounded-md bg-red-500/10 border-red-500/20">
+                <p className="text-red-400 text-sm">{analysis.error || "Unknown error"}</p>
+              </div>
             )}
 
             {analysis.note && (
-              <div className="mt-4 p-3 bg-brand/5 rounded-md text-sm text-brand/400"
-                <p{analysis.note}</p
-              </div
+              <div className="mt-4 p-3 bg-brand/5 rounded-md text-sm text-brand/400">
+                <p>{analysis.note}</p>
+              </div>
             )}
-          </div
+          </div>
         )}
 
         {/* Upload Button */}
-        {analysis && files.length  0 && (
-          <div className="mt-8"
+        {analysis && files.length > 0 && (
+          <div className="mt-8">
             <button
               onClick={uploadToExperiment}
               className="w-full rounded-xl bg-brand-600 px-6 py-3 text-sm font-medium text-white hover:bg-brand-500 focus:outline-none focus:ring-2 focus:ring-brand/50 transition-colors"
-            
+            >
               Upload to Experiment
-            </button
-            <p className="text-center text-xs text-brand/400 mt-2"
+            </button>
+            <p className="text-center text-xs text-brand/400 mt-2">
               Files will be saved to a new experiment and available in My Experiments
-            </p
-          </div
+            </p>
+          </div>
         )}
 
         {/* No files state */}
         {!files.length && !analysis && (
-          <div className="mt-8 text-center text-brand/400"
-            <Upload className="h-12 w-12 mx-auto mb-4 opacity-50" /
-            <pNo files selected</p
-            <p className="text-sm"Drag & drop files or browse to upload</p
-          </div
+          <div className="mt-8 text-center text-brand/400">
+            <Upload className="h-12 w-12 mx-auto mb-4 opacity-50" />
+            <p>No files selected</p>
+            <p className="text-sm">Drag & drop files or browse to upload</p>
+          </div>
         )}
-      </div
-    </div
+      </div>
+    </div>
   );
 }
 

@@ -6,6 +6,8 @@ import {
   CheckCircle,
   X,
   FileText,
+} from "lucide-react";
+import {
   BarChart,
   LineChart,
   CartesianGrid,
@@ -14,7 +16,7 @@ import {
   XAxis,
   YAxis,
   Legend,
-} from "lucide-react";
+} from "recharts";
 import {
   CLASSES,
   TOTAL_IMAGES,
@@ -34,11 +36,28 @@ export default function TrainingAnalytics() {
   const navigate = useNavigate();
   const ref = useRef(null);
 
-              const handleFileSelect = (e) => {
+  const handleFileSelect = (e) => {
     const selectedFiles = Array.from(e.target.files);
-    setFiles(prev => [...prev, ...selectedFiles]);
+    setFiles(prev => {
+      const totalSize = prev.reduce(
+        (sum, f) => sum + f.size,
+        0
+      ) + selectedFiles.reduce((sum, f) => sum + f.size, 0);
+      if (totalSize > 25 * 1024 * 1024) {
+        setUploadStatus({
+          type: "error",
+          message: "Total file size exceeds 25MB limit.",
+        });
+        return prev;
+      }
+      return [...prev, ...selectedFiles];
+    });
     e.target.value = "";
-  };;
+  };
+
+  const handleDragOver = (e) => {
+    e.preventDefault();
+    setUploadStatus({ type: "idle", message: "" });
   };
 
   const handleDrop = async (e) => {
@@ -47,12 +66,12 @@ export default function TrainingAnalytics() {
     const files = Array.from(e.dataTransfer.files);
     if (files.length === 0) return;
 
-    setFiles(prev = {
+    setFiles(prev => {
       const totalSize = prev.reduce(
         (sum, f) => sum + f.size,
         0
       ) + files.reduce((sum, f) => sum + f.size, 0);
-      if (totalSize  25 * 1024 * 1024) {
+      if (totalSize > 25 * 1024 * 1024) {
         setUploadStatus({
           type: "error",
           message: "Total file size exceeds 25MB limit.",
@@ -67,7 +86,7 @@ export default function TrainingAnalytics() {
     }
   };
 
-  const processFile = async (file) = {
+  const processFile = async (file) => {
     setIsAnalyzing(true);
     setUploadStatus({
       type: "uploading",
@@ -84,7 +103,7 @@ export default function TrainingAnalytics() {
       if (fileType === "csv") {
         const text = new TextDecoder().decode(contentBytes);
         const lines = text.split("\n");
-        const headers = lines[0].split(",").map((h) = h.trim());
+        const headers = lines[0].split(",").map((h) => h.trim());
 
         // Parse training history
         const history = parseTrainingHistoryFromCSV(headers, lines);
@@ -122,7 +141,7 @@ export default function TrainingAnalytics() {
             setTrainingData({
               file_type: "json",
               filename: file.name,
-              data jsonData,
+              data: jsonData,
               note: "Uploaded JSON file - analyzing structure",
             });
           }
@@ -164,7 +183,7 @@ export default function TrainingAnalytics() {
   const parseTrainingHistoryFromCSV = (
     headers,
     lines
-  ) = {
+  ) => {
     const history = {
       epochs: [],
       train_accuracy: [],
@@ -174,7 +193,7 @@ export default function TrainingAnalytics() {
     };
 
     // Column mapping
-    const headerLower = headers.map((h) = h.toLowerCase());
+    const headerLower = headers.map((h) => h.toLowerCase());
     let epochIdx = null,
       trainAccIdx = null,
       valAccIdx = null,
@@ -192,7 +211,7 @@ export default function TrainingAnalytics() {
     for (const [key, variations] of Object.entries(keywordMap)) {
       for (let i = 0; i < headers.length; i++) {
         const hLower = headers[i].toLowerCase();
-        if (variations.some((v) = hLower.includes(v))) {
+        if (variations.some((v) => hLower.includes(v))) {
           if (key === "epoch") epochIdx = i;
           if (key === "train_accuracy") trainAccIdx = i;
           if (key === "val_accuracy") valAccIdx = i;
@@ -203,7 +222,7 @@ export default function TrainingAnalytics() {
     }
 
     for (let i = 1; i < lines.length; i++) {
-      const values = lines[i].split(",").map((v) = v.trim());
+      const values = lines[i].split(",").map((v) => v.trim());
       if (epochIdx !== null && epochIdx < values.length) {
         const epoch = parseFloat(values[epochIdx]);
         if (!isNaN(epoch)) {
@@ -229,37 +248,37 @@ export default function TrainingAnalytics() {
     }
 
     // Sort by epoch
-    if (history.epochs.length  0) {
-      const sorted = history.epochs.map((_, i) = [history.epochs[i], i]);
-      sorted.sort((a, b) = a[0] - b[0]);
-      const map = new Map(sorted.map(([_, i]) = [i, i]));
-      history.epochs = sorted.map(([, i]) = history.epochs[i]);
-      history.train_accuracy = history.train_accuracy.map((_, i) = history.train_accuracy[map.get(i)]);
-      history.val_accuracy = history.val_accuracy.map((_, i) = history.val_accuracy[map.get(i)]);
-      history.train_loss = history.train_loss.map((_, i) = history.train_loss[map.get(i)]);
-      history.val_loss = history.val_loss.map((_, i) = history.val_loss[map.get(i)]);
+    if (history.epochs.length > 0) {
+      const sorted = history.epochs.map((_, i) => [history.epochs[i], i]);
+      sorted.sort((a, b) => a[0] - b[0]);
+      const map = new Map(sorted.map(([_, i]) => [i, i]));
+      history.epochs = sorted.map(([, i]) => history.epochs[i]);
+      history.train_accuracy = history.train_accuracy.map((_, i) => history.train_accuracy[map.get(i)]);
+      history.val_accuracy = history.val_accuracy.map((_, i) => history.val_accuracy[map.get(i)]);
+      history.train_loss = history.train_loss.map((_, i) => history.train_loss[map.get(i)]);
+      history.val_loss = history.val_loss.map((_, i) => history.val_loss[map.get(i)]);
     }
 
     // Calculate metrics
     history.best_val_accuracy =
-      history.val_accuracy.length  0
+      history.val_accuracy.length > 0
         ? Math.max(...history.val_accuracy)
         : null;
     history.best_val_epoch =
       history.epochs[history.val_accuracy.index(history.best_val_accuracy)] ||
       null;
     history.final_train_accuracy =
-      history.train_accuracy.length  0
+      history.train_accuracy.length > 0
         ? history.train_accuracy[history.train_accuracy.length - 1]
         : null;
     history.final_val_accuracy =
-      history.val_accuracy.length  0 ? history.val_accuracy[history.val_accuracy.length - 1] : null;
+      history.val_accuracy.length > 0 ? history.val_accuracy[history.val_accuracy.length - 1] : null;
     history.overfitting_indication = detectOverfitting(history);
 
     return history;
   };
 
-  const detectOverfitting = (history) = {
+  const detectOverfitting = (history) => {
     if (
       history.val_accuracy.length === 0 ||
       history.train_accuracy.length === 0
@@ -269,11 +288,11 @@ export default function TrainingAnalytics() {
     const finalTrain = history.train_accuracy[history.train_accuracy.length - 1];
     const finalVal = history.val_accuracy[history.val_accuracy.length - 1];
     const gap = finalTrain - finalVal;
-    if (gap  0.15) {
+    if (gap > 0.15) {
       return `Potential overfitting: train ${finalTrain.toFixed(
         2
       )}% vs val ${finalVal.toFixed(2)}% (gap: ${gap.toFixed(2)}%)`;
-    } else if (gap  0.05) {
+    } else if (gap > 0.05) {
       return `Mild overfitting: train ${finalTrain.toFixed(
         2
       )}% vs val ${finalVal.toFixed(2)}% (gap: ${gap.toFixed(2)}%)`;
@@ -281,7 +300,7 @@ export default function TrainingAnalytics() {
     return null;
   };
 
-  const uploadToExperiment = async () = {
+  const uploadToExperiment = async () => {
     if (!files.length || !trainingData) return;
 
     setUploadStatus({
@@ -291,11 +310,11 @@ export default function TrainingAnalytics() {
 
     try {
       const formData = new FormData();
-      files.forEach((file) = formData.append("files", file));
+      files.forEach((file) => formData.append("files", file));
 
       const response = await fetch("/api/experiments", {
         method: "POST",
-        body formData,
+        body: formData,
       });
 
       if (response.ok) {
@@ -323,229 +342,229 @@ export default function TrainingAnalytics() {
   };
 
   return (
-    <div className="min-h-screen bg-brand-950 p-6 sm:p-8"
-      <div className="max-w-6xl mx-auto bg-white rounded-2xl p-8 sm:p-10 shadow-2xl"
-        <div className="flex items-center justify-between mb-6"
-          <h2 className="text-3xl font-bold text-brand-950"
+    <div className="min-h-screen bg-brand-950 p-6 sm:p-8">
+      <div className="max-w-6xl mx-auto bg-white rounded-2xl p-8 sm:p-10 shadow-2xl">
+        <div className="flex items-center justify-between mb-6">
+          <h2 className="text-3xl font-bold text-brand-950">
             Training Analytics
-          </h2
-        </div
+          </h2>
+        </div>
 
         {/* Drop Zone */}
-        <div className="border-2 border-brand/20 bg-brand/5 rounded-2xl p-8 sm:p-10 mb-8 text-center cursor-pointer hover:border-brand/30 transition-colors"
-          <div className="h-12 w-12 mx-auto mb-4 flex items-center justify-center"
-            <Loader2 className="h-6 w-6 text-brand/40" /
-          </div
-          <h3 className="text-lg font-medium text-brand-900 mb-2"
+        <div className="border-2 border-brand/20 bg-brand/5 rounded-2xl p-8 sm:p-10 mb-8 text-center cursor-pointer hover:border-brand/30 transition-colors">
+          <div className="h-12 w-12 mx-auto mb-4 flex items-center justify-center">
+            <Loader2 className="h-6 w-6 text-brand/40" />
+          </div>
+          <h3 className="text-lg font-medium text-brand-900 mb-2">
             Drag & drop training history files here
-          </h3
-          <p className="text-sm text-brand/400"
+          </h3>
+          <p className="text-sm text-brand/400">
             CSV files with epoch, train_accuracy, val_accuracy, train_loss, val_loss
-          </p
+          </p>
           <input
             type="file"
             multiple
             accept=".csv,.json"
             onChange={handleFileSelect}
             className="hidden"
-          /
-          <p className="text-sm text-brand/500 mt-2"
-            <span onClick={() = ref.current?.click()}or browse files</span
-          </p
-        </div
+          />
+          <p className="text-sm text-brand/500 mt-2">
+            <span onClick={() => ref.current?.click()}>or browse files</span>
+          </p>
+        </div>
 
         {/* File List */}
-        {files.length  0 && (
-          <div className="mb-6"
-            <h4 className="text-font-medium text-brand-900 mb-3"
+        {files.length > 0 && (
+          <div className="mb-6">
+            <h4 className="text-font-medium text-brand-900 mb-3">
               Selected Files ({files.length})
-            </h4
-            <div className="grid grid-cols-2 gap-2"
-              {files.map((file, index) = (
-                <div key={index} className="rounded-md border border-brand/15 bg-brand/5 p-3 text-xs text-brand/40"
-                  <span className="font-medium text-brand-800"{file.name}</span
-                  <span className="ml-auto"
+            </h4>
+            <div className="grid grid-cols-2 gap-2">
+              {files.map((file, index) => (
+                <div key={index} className="rounded-md border border-brand/15 bg-brand/5 p-3 text-xs text-brand/40">
+                  <span className="font-medium text-brand-800">{file.name}</span>
+                  <span className="ml-auto">
                     {formatFileSize(file.size)}
-                  </span
-                </div
+                  </span>
+                </div>
               ))}
-            </div
-          </div
+            </div>
+          </div>
         )}
 
         {/* Analysis Results */}
         {trainingData && (
-          <div className="bg-brand/50 rounded-2xl p-6 mb-8 border-t border-brand/10"
-            <h4 className="text-font-medium text-brand-900 mb-4"
+          <div className="bg-brand/50 rounded-2xl p-6 mb-8 border-t border-brand/10">
+            <h4 className="text-font-medium text-brand-900 mb-4">
               Training History: {trainingData.filename}
-            </h4
+            </h4>
 
-            {trainingData.epochs && trainingData.epochs.length  0 && (
-              <div className="mb-6"
-                <p className="text-sm text-brand/500"
+            {trainingData.epochs && trainingData.epochs.length > 0 && (
+              <div className="mb-6">
+                <p className="text-sm text-brand/500">
                   Epochs: {trainingData.epochs.length}
-                </p
-                <p className="text-sm text-brand/500"
+                </p>
+                <p className="text-sm text-brand/500">
                   Best Validation Accuracy:{" "}
                   {trainingData.best_val_accuracy !== null
                     ? `${trainingData.best_val_accuracy.toFixed(2)}%`
                     : "N/A"}
-                </p
-                <p className="text-sm text-brand/500"
+                </p>
+                <p className="text-sm text-brand/500">
                   Best Validation Epoch:{" "}
                   {trainingData.best_val_epoch !== null
                     ? `${trainingData.best_val_epoch}`
                     : "N/A"}
-                </p
-                <p className="text-sm text-brand/500"
+                </p>
+                <p className="text-sm text-brand/500">
                   Final Training Accuracy:{" "}
                   {trainingData.final_train_accuracy !== null
                     ? `${trainingData.final_train_accuracy.toFixed(2)}%`
                     : "N/A"}
-                </p
-                <p className="text-sm text-brand/500"
+                </p>
+                <p className="text-sm text-brand/500">
                   Final Validation Accuracy:{" "}
                   {trainingData.final_val_accuracy !== null
                     ? `${trainingData.final_val_accuracy.toFixed(2)}%`
                     : "N/A"}
-                </p
+                </p>
                 {trainingData.overfitting_indication && (
-                  <p className="text-sm font-medium text-brand/400"
+                  <p className="text-sm font-medium text-brand/400">
                     {trainingData.overfitting_indication}
-                  </p
+                  </p>
                 )}
-              </div
+              </div>
             )}
 
             {/* Graphs */}
-            {trainingData.epochs && trainingData.epochs.length  0 && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
+            {trainingData.epochs && trainingData.epochs.length > 0 && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {/* Training Accuracy Graph */}
-                <div
-                  <h5 className="text-font-small text-brand/800 mb-2"
+                <div>
+                  <h5 className="text-font-small text-brand/800 mb-2">
                     Training Accuracy
-                  </h5
-                  <ResponsiveContainer width="100%" height="200"
+                  </h5>
+                  <ResponsiveContainer width="100%" height="200">
                     <LineChart data={{
                       labels: trainingData.epochs,
                       datasets: [
                         {
                           label: "Training",
-                          data: trainingData.train_accuracy.map((acc) = ({ x: trainingData.epochs[trainingData.train_accuracy.index(acc)], y: acc })),
-                          fill false,
+                          data: trainingData.train_accuracy.map((acc) => ({ x: trainingData.epochs[trainingData.train_accuracy.index(acc)], y: acc })),
+                          fill: false,
                           borderColor: "#527C69",
                           tension: 0.1,
                         },
                       ],
-                    }}
-                      <CartesianGrid strokeDasharray="3 3" /
-                      <XAxis dataKey="epoch" tick={{ fontSize: 10 }} /
-                      <YAxis tick={{ fontSize: 10 }} /
-                      <Legend /
-                    </LineChart
-                  </ResponsiveContainer
-                </div
+                    }}>
+                      <CartesianGrid strokeDasharray="3 3" />
+                      <XAxis dataKey="epoch" tick={{ fontSize: 10 }} />
+                      <YAxis tick={{ fontSize: 10 }} />
+                      <Legend />
+                    </LineChart>
+                  </ResponsiveContainer>
+                </div>
 
                 {/* Validation Accuracy Graph */}
-                <div
-                  <h5 className="text-font-small text-brand/800 mb-2"
+                <div>
+                  <h5 className="text-font-small text-brand/800 mb-2">
                     Validation Accuracy
-                  </h5
-                  <ResponsiveContainer width="100%" height="200"
+                  </h5>
+                  <ResponsiveContainer width="100%" height="200">
                     <LineChart data={{
                       labels: trainingData.epochs,
                       datasets: [
                         {
                           label: "Validation",
-                          data: trainingData.val_accuracy.map((acc) = ({ x: trainingData.epochs[trainingData.val_accuracy.index(acc)], y: acc })),
-                          fill false,
+                          data: trainingData.val_accuracy.map((acc) => ({ x: trainingData.epochs[trainingData.val_accuracy.index(acc)], y: acc })),
+                          fill: false,
                           borderColor: "#E74C3C",
                           tension: 0.1,
                         },
                       ],
-                    }}
-                      <CartesianGrid strokeDasharray="3 3" /
-                      <XAxis dataKey="epoch" tick={{ fontSize: 10 }} /
-                      <YAxis tick={{ fontSize: 10 }} /
-                      <Legend /
-                    </LineChart
-                  </ResponsiveContainer
-                </div
+                    }}>
+                      <CartesianGrid strokeDasharray="3 3" />
+                      <XAxis dataKey="epoch" tick={{ fontSize: 10 }} />
+                      <YAxis tick={{ fontSize: 10 }} />
+                      <Legend />
+                    </LineChart>
+                  </ResponsiveContainer>
+                </div>
 
                 {/* Training Loss Graph */}
-                <div
-                  <h5 className="text-font-small text-brand/800 mb-2"
+                <div>
+                  <h5 className="text-font-small text-brand/800 mb-2">
                     Training Loss
-                  </h5
-                  <ResponsiveContainer width="100%" height="200"
+                  </h5>
+                  <ResponsiveContainer width="100%" height="200">
                     <LineChart data={{
                       labels: trainingData.epochs,
                       datasets: [
                         {
                           label: "Training",
-                          data: trainingData.train_loss.map((loss) = ({ x: trainingData.epochs[trainingData.train_loss.index(loss)], y: loss })),
-                          fill false,
+                          data: trainingData.train_loss.map((loss) => ({ x: trainingData.epochs[trainingData.train_loss.index(loss)], y: loss })),
+                          fill: false,
                           borderColor: "#84CC16",
                           tension: 0.1,
                         },
                       ],
-                    }}
-                      <CartesianGrid strokeDasharray="3 3" /
-                      <XAxis dataKey="epoch" tick={{ fontSize: 10 }} /
-                      <YAxis tick={{ fontSize: 10 }} /
-                      <Legend /
-                    </LineChart
-                  </ResponsiveContainer
-                </div
+                    }}>
+                      <CartesianGrid strokeDasharray="3 3" />
+                      <XAxis dataKey="epoch" tick={{ fontSize: 10 }} />
+                      <YAxis tick={{ fontSize: 10 }} />
+                      <Legend />
+                    </LineChart>
+                  </ResponsiveContainer>
+                </div>
 
                 {/* Validation Loss Graph */}
-                <div
-                  <h5 className="text-font-small text-brand/800 mb-2"
+                <div>
+                  <h5 className="text-font-small text-brand/800 mb-2">
                     Validation Loss
-                  </h5
-                  <ResponsiveContainer width="100%" height="200"
+                  </h5>
+                  <ResponsiveContainer width="100%" height="200">
                     <LineChart data={{
                       labels: trainingData.epochs,
                       datasets: [
                         {
                           label: "Validation",
-                          data: trainingData.val_loss.map((loss) = ({ x: trainingData.epochs[trainingData.val_loss.index(loss)], y: loss })),
-                          fill false,
+                          data: trainingData.val_loss.map((loss) => ({ x: trainingData.epochs[trainingData.val_loss.index(loss)], y: loss })),
+                          fill: false,
                           borderColor: "#E74C3C",
                           tension: 0.1,
                         },
                       ],
-                    }}
-                      <CartesianGrid strokeDasharray="3 3" /
-                      <XAxis dataKey="epoch" tick={{ fontSize: 10 }} /
-                      <YAxis tick={{ fontSize: 10 }} /
-                      <Legend /
-                    </LineChart
-                  </ResponsiveContainer
-                </div
-              </div
+                    }}>
+                      <CartesianGrid strokeDasharray="3 3" />
+                      <XAxis dataKey="epoch" tick={{ fontSize: 10 }} />
+                      <YAxis tick={{ fontSize: 10 }} />
+                      <Legend />
+                    </LineChart>
+                  </ResponsiveContainer>
+                </div>
+              </div>
             )}
 
             {trainingData.overfitting_indication && (
-              <div className="mt-4 p-3 bg-brand/5 rounded-md text-sm text-brand/400"
-                <p{trainingData.overfitting_indication}</p
-              </div
+              <div className="mt-4 p-3 bg-brand/5 rounded-md text-sm text-brand/400">
+                <p>{trainingData.overfitting_indication}</p>
+              </div>
             )}
-          </div
+          </div>
         )}
 
         {/* No files state */}
         {!files.length && !trainingData && (
-          <div className="mt-8 text-center text-brand/400"
-            <Loader2 className="h-12 w-12 mx-auto mb-4 opacity-50" /
-            <pNo files selected</p
-            <p className="text-sm"
+          <div className="mt-8 text-center text-brand/400">
+            <Loader2 className="h-12 w-12 mx-auto mb-4 opacity-50" />
+            <p>No files selected</p>
+            <p className="text-sm">
               Drag & drop CSV or JSON files containing training history data
-            </p
-          </div
+            </p>
+          </div>
         )}
-      </div
-    </div
+      </div>
+    </div>
   );
 
   function formatFileSize(bytes) {

@@ -25,11 +25,28 @@ export default function ModelRegistry() {
   const navigate = useNavigate();
   const ref = useRef(null);
 
-            const handleFileSelect = (e) => {
+  const handleFileSelect = (e) => {
     const selectedFiles = Array.from(e.target.files);
-    setFiles(prev => [...prev, ...selectedFiles]);
+    setFiles(prev => {
+      const totalSize = prev.reduce(
+        (sum, f) => sum + f.size,
+        0
+      ) + selectedFiles.reduce((sum, f) => sum + f.size, 0);
+      if (totalSize > 25 * 1024 * 1024) {
+        setUploadStatus({
+          type: "error",
+          message: "Total file size exceeds 25MB limit.",
+        });
+        return prev;
+      }
+      return [...prev, ...selectedFiles];
+    });
     e.target.value = "";
-  };;
+  };
+
+  const handleDragOver = (e) => {
+    e.preventDefault();
+    setUploadStatus({ type: "idle", message: "" });
   };
 
   const handleDrop = async (e) => {
@@ -38,7 +55,7 @@ export default function ModelRegistry() {
     const files = Array.from(e.dataTransfer.files);
     if (files.length === 0) return;
 
-    setFiles(prev = {
+    setFiles(prev => {
       const totalSize = prev.reduce(
         (sum, f) => sum + f.size,
         0
@@ -58,7 +75,7 @@ export default function ModelRegistry() {
     }
   };
 
-  const processFile = async (file) = {
+  const processFile = async (file) => {
     setIsAnalyzing(true);
     setUploadStatus({
       type: "uploading",
@@ -92,7 +109,7 @@ export default function ModelRegistry() {
         // CSV with model information
         const text = new TextDecoder().decode(contentBytes);
         const lines = text.split("\n");
-        const headers = lines[0].split(",").map((h) = h.trim());
+        const headers = lines[0].split(",").map((h) => h.trim());
 
         setModelStatus({
           file_type: "model_registry_csv",
@@ -129,12 +146,12 @@ export default function ModelRegistry() {
     }
   };
 
-  const buildModelStatusFromJSON = (jsonData) = {
+  const buildModelStatusFromJSON = (jsonData) => {
     const models = [];
 
     // Try to extract model info from various JSON structures
     if (jsonData.models && Array.isArray(jsonData.models)) {
-      jsonData.models.forEach((m) = {
+      jsonData.models.forEach((m) => {
         models.push({
           name: m.name || m.model_name || "Unknown",
           architecture: m.architecture || "Unknown",
@@ -175,7 +192,7 @@ export default function ModelRegistry() {
     return models;
   };
 
-  const uploadToExperiment = async () = {
+  const uploadToExperiment = async () => {
     if (!files.length || !modelStatus) return;
 
     setUploadStatus({
@@ -185,11 +202,11 @@ export default function ModelRegistry() {
 
     try {
       const formData = new FormData();
-      files.forEach((file) = formData.append("files", file));
+      files.forEach((file) => formData.append("files", file));
 
       const response = await fetch("/api/experiments", {
         method: "POST",
-        body formData,
+        body: formData,
       });
 
       if (response.ok) {
@@ -216,149 +233,149 @@ export default function ModelRegistry() {
   };
 
   return (
-    <div className="min-h-screen bg-brand-950 p-6 sm:p-8"
-      <div className="max-w-6xl mx-auto bg-white rounded-2xl p-8 sm:p-10 shadow-2xl"
-        <div className="flex items-center justify-between mb-6"
-          <h2 className="text-3xl font-bold text-brand-900"
+    <div className="min-h-screen bg-brand-950 p-6 sm:p-8">
+      <div className="max-w-6xl mx-auto bg-white rounded-2xl p-8 sm:p-10 shadow-2xl">
+        <div className="flex items-center justify-between mb-6">
+          <h2 className="text-3xl font-bold text-brand-900">
             Model Registry
-          </h2
-        </div
+          </h2>
+        </div>
 
         {/* Drop Zone */}
-        <div className="border-2 border-brand/20 bg-brand/5 rounded-2xl p-8 sm:p-10 mb-8 text-center cursor-pointer hover:border-brand/30 transition-colors"
-          <div className="h-12 w-12 mx-auto mb-4 flex items-center justify-center"
-            <Loader2 className="h-6 w-6 text-brand/40" /
-          </div
-          <h3 className="text-lg font-medium text-brand-900 mb-2"
+        <div className="border-2 border-brand/20 bg-brand/5 rounded-2xl p-8 sm:p-10 mb-8 text-center cursor-pointer hover:border-brand/30 transition-colors">
+          <div className="h-12 w-12 mx-auto mb-4 flex items-center justify-center">
+            <Loader2 className="h-6 w-6 text-brand/40" />
+          </div>
+          <h3 className="text-lg font-medium text-brand-900 mb-2">
             Drag & drop model metadata files here
-          </h3
-          <p className="text-sm text-brand/400"
+          </h3>
+          <p className="text-sm text-brand/400">
             JSON or CSV files containing model configuration and status
-          </p
+          </p>
           <input
             type="file"
             multiple
             accept=".json,.csv"
             onChange={handleFileSelect}
             className="hidden"
-          /
-          <p className="text-sm text-brand/500 mt-2"
-            <span onClick={() = ref.current?.click()}or browse files</span
-          </p
-        </div
+          />
+          <p className="text-sm text-brand/500 mt-2">
+            <span onClick={() => ref.current?.click()}>or browse files</span>
+          </p>
+        </div>
 
         {/* File List */}
-        {files.length  0 && (
-          <div className="mb-6"
-            <h4 className="text-font-medium text-brand-900 mb-3"
+        {files.length > 0 && (
+          <div className="mb-6">
+            <h4 className="text-font-medium text-brand-900 mb-3">
               Selected Files ({files.length})
-            </h4
-            <div className="grid grid-cols-2 gap-2"
-              {files.map((file, index) = (
-                <div key={index} className="rounded-md border border-brand/15 bg-brand/5 p-3 text-xs text-brand/40"
-                  <span className="font-medium text-brand-800"{file.name}</span
-                  <span className="ml-auto"
+            </h4>
+            <div className="grid grid-cols-2 gap-2">
+              {files.map((file, index) => (
+                <div key={index} className="rounded-md border border-brand/15 bg-brand/5 p-3 text-xs text-brand/40">
+                  <span className="font-medium text-brand-800">{file.name}</span>
+                  <span className="ml-auto">
                     {formatFileSize(file.size)}
-                  </span
-                </div
+                  </span>
+                </div>
               ))}
-            </div
-          </div
+            </div>
+          </div>
         )}
 
         {/* Model Status Results */}
         {modelStatus && (
-          <div className="bg-brand/50 rounded-2xl p-6 mb-8 border-t border-brand/10"
-            <h4 className="text-font-medium text-brand-900 mb-4"
+          <div className="bg-brand/50 rounded-2xl p-6 mb-8 border-t border-brand/10">
+            <h4 className="text-font-medium text-brand-900 mb-4">
               Model Registry: {modelStatus.filename}
-            </h4
+            </h4>
 
-            {modelStatus.file_type === "model_registry_json" && modelStatus.models && modelStatus.models.length  0 && (
-              <div
-                <p className="text-sm text-brand/500 mb-4"
+            {modelStatus.file_type === "model_registry_json" && modelStatus.models && modelStatus.models.length > 0 && (
+              <div>
+                <p className="text-sm text-brand/500 mb-4">
                   Models detected: {modelStatus.models.length}
-                </p
-                <div className="grid grid-cols-2 gap-4"
-                  {modelStatus.models.map((m, idx) = (
-                    <div key={idx} className="rounded-md border border-brand/15 bg-brand/5 p-4"
-                      <h5 className="text-font-small text-brand/800 mb-2"
+                </p>
+                <div className="grid grid-cols-2 gap-4">
+                  {modelStatus.models.map((m, idx) => (
+                    <div key={idx} className="rounded-md border border-brand/15 bg-brand/5 p-4">
+                      <h5 className="text-font-small text-brand/800 mb-2">
                         {m.name}
-                      </h5
-                      <p className="text-xs text-brand/400"
+                      </h5>
+                      <p className="text-xs text-brand/400">
                         Architecture: {m.architecture}
-                      </p
-                      <p className="text-xs text-brand/400"
+                      </p>
+                      <p className="text-xs text-brand/400">
                         Availability: {m.availability}
-                      </p
-                      <p className="text-xs text-brand/400"
+                      </p>
+                      <p className="text-xs text-brand/400">
                         Input Size: {m.input_size}
-                      </p
+                      </p>
                       {m.checkpoint_status && (
-                        <p className="text-xs text-brand/400 mt-1"
+                        <p className="text-xs text-brand/400 mt-1">
                           Checkpoint: {m.checkpoint_status}
-                        </p
+                        </p>
                       )}
-                    </div
+                    </div>
                   ))}
-                </div
-              </div
+                </div>
+              </div>
             )}
 
             {modelStatus.file_type === "model_registry_csv" && (
-              <div
-                <p className="text-sm text-brand/500 mb-2"
+              <div>
+                <p className="text-sm text-brand/500 mb-2">
                   Headers: {modelStatus.headers?.join(", ") || "None"}
-                </p
-                <p className="text-sm text-brand/500"
+                </p>
+                <p className="text-sm text-brand/500">
                   Rows: {modelStatus.row_count || 0}
-                </p
-                <p className="text-xs text-brand/400"
+                </p>
+                <p className="text-xs text-brand/400">
                   Upload to experiment for full model metadata analysis.
-                </p
-              </div
+                </p>
+              </div>
             )}
 
             {modelStatus.file_type === "error" && (
-              <div className="mt-4 p-4 rounded-md bg-red/50 border-red/20"
-                <p className="text-red/400 text-sm"{modelStatus.error}</p
-              </div
+              <div className="mt-4 p-4 rounded-md bg-red/50 border-red/20">
+                <p className="text-red/400 text-sm">{modelStatus.error}</p>
+              </div>
             )}
 
             {modelStatus.note && (
-              <div className="mt-4 p-3 bg-brand/5 rounded-md text-sm text-brand/400"
-                <p{modelStatus.note}</p
-              </div
+              <div className="mt-4 p-3 bg-brand/5 rounded-md text-sm text-brand/400">
+                <p>{modelStatus.note}</p>
+              </div>
             )}
-          </div
+          </div>
         )}
 
         {/* Upload Button */}
-        {modelStatus && files.length  0 && (
-          <div className="mt-8"
+        {modelStatus && files.length > 0 && (
+          <div className="mt-8">
             <button
               onClick={uploadToExperiment}
               className="w-full rounded-xl bg-brand/600 px-6 py-3 text-sm font-medium text-white hover:bg-brand/500 focus:outline-none focus:ring-2 focus:ring-brand/50 transition-colors"
-            
+            >
               Upload to Experiment
-            </button
-            <p className="text-center text-xs text-brand/400 mt-2"
+            </button>
+            <p className="text-center text-xs text-brand/400 mt-2">
               Files will be saved to a new experiment and available in My Experiments
-            </p
-          </div
+            </p>
+          </div>
         )}
 
         {/* No files state */}
         {!files.length && !modelStatus && (
-          <div className="mt-8 text-center text-brand/400"
-            <Loader2 className="h-12 w-12 mx-auto mb-4 opacity-50" /
-            <pNo files selected</p
-            <p className="text-sm"
+          <div className="mt-8 text-center text-brand/400">
+            <Loader2 className="h-12 w-12 mx-auto mb-4 opacity-50" />
+            <p>No files selected</p>
+            <p className="text-sm">
               Drag & drop JSON or CSV files containing model metadata
-            </p
-          </div
+            </p>
+          </div>
         )}
-      </div
-    </div
+      </div>
+    </div>
   );
 
   function formatFileSize(bytes) {
