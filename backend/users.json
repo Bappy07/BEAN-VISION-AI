@@ -5,5 +5,12 @@
     "email": "test@example.com",
     "hashed_password": "6161b9f484e536a25e48568d7a258a8aa1e59467a73494350c9c8dfddcd53a84:20089515281801382e138a971470142f",
     "created_at": "2026-12-02T05:34:22.404897+00:00"
+  },
+  "farmer@agri.example": {
+    "id": "4ff13d80c24c8b90aedd0d6004ceb718",
+    "name": "Test Farmer",
+    "email": "farmer@agri.example",
+    "hashed_password": "61dc5fcb4488ad591810e221505f8b7bc836bbb3883798298a3dd4a0555c4fa8:57abe44c1dc87a0e36e4bfec2a9c69a6",
+    "created_at": "2026-12-02T11:38:32.618001+00:00"
   }
 }

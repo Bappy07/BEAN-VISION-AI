@@ -21,7 +21,7 @@ export const RESEARCH_MODELS = [
     f1: 99.38,
     testSet: "Group-aware test set (477)",
     action: "Open Research Files",
-    url: "https://drive.google.com/drive/folders/1N0u-VM3ZBE0_7e29jNCqqfpVdb9Qw-qp?usp=sharing",
+    url: "https://drive.google.com/drive/folders/11SypWsxnsk2TEkf1k9Oqvoird9IxRwWk?usp=sharing",
   },
   {
     model: "Swin-T",
