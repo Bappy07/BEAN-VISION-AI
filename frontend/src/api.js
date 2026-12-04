@@ -4,7 +4,8 @@ const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "https://bean-vision-a
 
 const api = axios.create({
   baseURL: API_BASE_URL,
-  timeout: 30000,
+  // 120s to tolerate Render free-tier cold starts (service wake + model load).
+  timeout: 120000,
 });
 
 export const getModelStatus = () => api.get("/api/model/status").then((r) => r.data);

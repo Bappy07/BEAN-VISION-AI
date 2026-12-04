@@ -86,9 +86,22 @@ export default function Predict() {
   const inputRef = useRef(null);
 
   useEffect(() => {
-    getModelStatus()
-      .then(setStatus)
-      .catch(() => setStatus({ configured: false, unreachable: true }));
+    let cancelled = false;
+    const loadStatus = async (attempt = 0) => {
+      try {
+        const s = await getModelStatus();
+        if (!cancelled) setStatus(s);
+      } catch {
+        // Retry once to tolerate Render free-tier cold starts before showing unreachable.
+        if (!cancelled && attempt < 1) {
+          setTimeout(() => loadStatus(attempt + 1), 3000);
+          return;
+        }
+        if (!cancelled) setStatus({ configured: false, unreachable: true });
+      }
+    };
+    loadStatus();
+    return () => { cancelled = true; };
   }, []);
 
   useEffect(() => () => preview && URL.revokeObjectURL(preview), [preview]);
