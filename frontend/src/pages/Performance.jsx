@@ -10,8 +10,14 @@ import {
   Microscope,
   ScanSearch,
 } from "lucide-react";
-import { BarChart, Bar, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis, } from "recharts";
+import { BarChart, Bar, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { CLASSES, CLASS_COUNTS, TOTAL_IMAGES, ORIGINAL_SPLIT, GROUP_AWARE_SPLIT, RESEARCH_MODELS } from "../data.js";
+
+const MODEL_ICONS = {
+  ResNet50: ScanSearch,
+  "Swin-T": Microscope,
+  "ResNet50–Swin-T Hybrid": FlaskConical,
+};
 
 export default function Performance() {
   useEffect(() => {
@@ -115,7 +121,9 @@ export default function Performance() {
 
         {/* Model Comparison Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
-          {accuracyData.map((r, idx) => (
+          {accuracyData.map((r) => {
+            const Icon = MODEL_ICONS[r.model] || BarChart3;
+            return (
             <div
               key={r.name}
               className="rounded-2xl border border-brand/10 bg-brand/5 p-6 hover:border-brand/20 transition-colors"
@@ -162,7 +170,8 @@ export default function Performance() {
                 </a>
               </div>
             </div>
-          ))}
+            );
+          })}
         </div>
 
         {/* Interactive Graphs Section */}
@@ -172,12 +181,12 @@ export default function Performance() {
             <h3 className="text-font-medium text-brand-900 mb-3">Model Accuracy Comparison</h3>
             <div className="h-64">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={accuracyChartData} margin={{ top: 8, right: 8, left: 8, bottom: 0 }}>
+                <BarChart data={accuracyChartData} layout="vertical" margin={{ top: 8, right: 16, left: 8, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="rgba(16,43,37,0.08)" />
                   <XAxis type="number" domain={[90, 100]} unit="%" tick={{ fontSize: 12, fill: "#5D7F72" }} axisLine={false} tickLine={false} />
-                  <YAxis type="category" dataKey="name" categories={accuracyChartData.map((d) => d.name)} tick={{ fontSize: 12, fill: "#3D5E53" }} axisLine={false} tickLine={false} />
+                  <YAxis type="category" dataKey="name" width={120} tick={{ fontSize: 12, fill: "#3D5E53" }} axisLine={false} tickLine={false} />
                   <Tooltip content={<ChartTooltip />} cursor={{ fill: "rgba(16,43,37,0.04)" }} />
-                  <Bar dataKey="accuracy" fill="#527C69" radius={[10, 10, 0, 0]} maxBarSize={40} />
+                  <Bar dataKey="accuracy" fill="#527C69" radius={[0, 10, 10, 0]} maxBarSize={28} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -189,14 +198,14 @@ export default function Performance() {
             <div className="h-64">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={metricsChartData} margin={{ top: 8, right: 8, left: 8, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="rgba(16,43,37,0.08)" />
-                  <XAxis type="category" dataKey="name" categories={metricsChartData.map((d) => d.name)} tick={{ fontSize: 11, fill: "#5D7F72" }} axisLine={false} tickLine={false} />
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(16,43,37,0.08)" />
+                  <XAxis type="category" dataKey="name" tick={{ fontSize: 11, fill: "#5D7F72" }} axisLine={false} tickLine={false} />
                   <YAxis type="number" domain={[90, 100]} unit="%" tick={{ fontSize: 11, fill: "#5D7F72" }} axisLine={false} tickLine={false} />
                   <Tooltip content={<ChartTooltip />} cursor={{ fill: "rgba(16,43,37,0.04)" }} />
-                  <Legend vertical={true} height={120} width={80} dataKey="name" labels={metricsChartData.map((d) => d.name)} />
-                  <Bar dataKey="precision" fill="#527C69" radius={[10, 10, 0, 0]} name="Precision" maxBarSize={40} />
-                  <Bar dataKey="recall" fill="#84CC16" radius={[10, 10, 0, 0]} name="Recall" maxBarSize={40} />
-                  <Bar dataKey="f1" fill="#E74C3C" radius={[10, 10, 0, 0]} name="F1" maxBarSize={40} />
+                  <Legend />
+                  <Bar dataKey="precision" fill="#527C69" radius={[6, 6, 0, 0]} name="Precision" maxBarSize={28} />
+                  <Bar dataKey="recall" fill="#84CC16" radius={[6, 6, 0, 0]} name="Recall" maxBarSize={28} />
+                  <Bar dataKey="f1" fill="#E74C3C" radius={[6, 6, 0, 0]} name="F1" maxBarSize={28} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -209,8 +218,8 @@ export default function Performance() {
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={classData} margin={{ top: 8, right: 8, left: 8, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="rgba(16,43,37,0.08)" />
-                <XAxis type="category" dataKey="name" categories={classData.map((d) => d.name)} tick={{ fontSize: 11, fill: "#5D7F72" }} axisLine={false} tickLine={false} />
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(16,43,37,0.08)" />
+                <XAxis type="category" dataKey="name" tick={{ fontSize: 11, fill: "#5D7F72" }} axisLine={false} tickLine={false} />
                 <YAxis type="number" domain={[90, 100]} unit="%" tick={{ fontSize: 11, fill: "#5D7F72" }} axisLine={false} tickLine={false} />
                 <Tooltip content={<ChartTooltip />} cursor={{ fill: "rgba(16,43,37,0.04)" }} />
                 <Bar dataKey="f1" fill="#527C69" radius={[10, 10, 0, 0]} maxBarSize={40} />

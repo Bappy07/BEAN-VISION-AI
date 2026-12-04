@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import {
   AlertTriangle,
   CheckCircle2,
@@ -111,7 +112,10 @@ export default function Predict() {
     setLoading(true);
     setError("");
     try {
-      setResult(await predictImage(file, model));
+      const prediction = await predictImage(file, model);
+      setResult(prediction);
+      addToHistory(prediction);
+      setHistory(loadHistory());
     } catch (e) {
       setError(e.response?.data?.detail || "Prediction failed. The backend may be unreachable.");
     } finally {
@@ -310,7 +314,10 @@ export default function Predict() {
             <div className="mt-6 pt-6 border-t border-brand/10">
               <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
                 <button
-                  onClick={() => clearHistory()}
+                  onClick={() => {
+                    clearHistory();
+                    setHistory([]);
+                  }}
                   className="flex-1 rounded-md border-2 border-brand/20 bg-brand/5 px-4 py-2 text-sm font-medium text-brand-900 hover:bg-brand/20 focus:outline-none focus:ring-2 focus:ring-brand/30 transition-colors"
                 >
                   Clear History

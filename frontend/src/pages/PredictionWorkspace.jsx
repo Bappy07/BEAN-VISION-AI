@@ -100,12 +100,16 @@ export default function PredictionWorkspace() {
       const file = files[0];
       const formData = new FormData();
       formData.append("file", file);
-      formData.append("model", selectedModel);
 
-      const response = await fetch("/api/predict", {
-        method: "POST",
-        body: formData,
-      });
+      const apiBase =
+        import.meta.env.VITE_API_BASE_URL || "https://bean-vision-ai-api.onrender.com";
+      const response = await fetch(
+        `${apiBase}/api/predict?model=${encodeURIComponent(selectedModel)}`,
+        {
+          method: "POST",
+          body: formData,
+        }
+      );
 
       const result = await response.json();
 
